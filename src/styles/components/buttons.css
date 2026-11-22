@@ -16,7 +16,8 @@
   cursor: pointer;
   transition: background .2s ease, transform .2s cubic-bezier(.25,.46,.45,.94);
 }
-.btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
+/* Hover darkens rather than lightens: white text on the lighter --primary-hover drops below 4.5:1. */
+.btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, black); transform: translateY(-2px); }
 .btn-primary:active { transform: translateY(0); }
 .btn-primary:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
 

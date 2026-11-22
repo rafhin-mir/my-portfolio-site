@@ -1,5 +1,6 @@
 // Post-build sanity check for _site/: every JSON-LD block parses and carries no
-// HTML-escaped text, and every internal link points at a file that was built.
+// HTML-escaped text, and every internal link, script, stylesheet and image
+// points at a file that was built.
 // Run: npm run check
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join } from 'path';
@@ -29,9 +30,9 @@ for (const file of htmlFiles(SITE)) {
     if (esc) errors.push(`${file}: JSON-LD contains HTML-escaped text "${esc[0]}"`);
   }
 
-  for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
-    if (href.startsWith('//') || href.startsWith('/_vercel/')) continue;
-    if (!existsSync(builtPath(href))) errors.push(`${file}: broken link ${href}`);
+  for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+    if (url.startsWith('//') || url.startsWith('/_vercel/')) continue;
+    if (!existsSync(builtPath(url))) errors.push(`${file}: missing file ${url}`);
   }
 }
 
