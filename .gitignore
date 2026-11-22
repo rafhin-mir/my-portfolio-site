@@ -4,3 +4,15 @@ _site/
 temporary screenshots/
 *.local
 raw-footage/
+
+# Raw media and design references - large, not part of the site build
+/Pics/
+/Vids/
+/company-logo/
+/company-logos/
+/design_handoff_*/
+/new design/
+/new logo/
+/work-page-portfolio/
+/*.mp4
+.impeccable/

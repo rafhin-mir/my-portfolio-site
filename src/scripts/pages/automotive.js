@@ -217,62 +217,12 @@
     });
   }
 
-  function initLightbox() {
-    var lb      = document.getElementById('lb');
-    var lbImg   = document.getElementById('lbImg');
-    var lbClose = document.getElementById('lbClose');
-    var lbPrev  = document.getElementById('lbPrev');
-    var lbNext  = document.getElementById('lbNext');
-    if (!lb) return;
-
-    var imgs = Array.from(document.querySelectorAll('.auto-masonry .auto-photo img'));
-    var current = 0;
-
-    function open(idx) {
-      current = idx;
-      lbImg.src = imgs[current].src;
-      lbImg.alt = imgs[current].alt;
-      lb.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function close() {
-      lb.classList.remove('is-open');
-      document.body.style.overflow = '';
-    }
-
-    function prev() { open((current - 1 + imgs.length) % imgs.length); }
-    function next() { open((current + 1) % imgs.length); }
-
-    imgs.forEach(function (img, i) {
-      img.parentElement.addEventListener('click', function () { open(i); });
-    });
-
-    var viewGalleryBtn = document.getElementById('viewGalleryBtn');
-    if (viewGalleryBtn && imgs.length) {
-      viewGalleryBtn.addEventListener('click', function () { open(0); });
-    }
-
-    lbClose.addEventListener('click', close);
-    lbPrev.addEventListener('click', function (e) { e.stopPropagation(); prev(); });
-    lbNext.addEventListener('click', function (e) { e.stopPropagation(); next(); });
-    lb.addEventListener('click', function (e) { if (e.target === lb || e.target === document.querySelector('.lb-img-wrap')) close(); });
-
-    document.addEventListener('keydown', function (e) {
-      if (!lb.classList.contains('is-open')) return;
-      if (e.key === 'Escape') close();
-      if (e.key === 'ArrowLeft') prev();
-      if (e.key === 'ArrowRight') next();
-    });
-  }
-
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { init(); initHeroVideo(); initFilmstrip(); initVideoCards(); initLightbox(); });
+    document.addEventListener('DOMContentLoaded', function () { init(); initHeroVideo(); initFilmstrip(); initVideoCards(); });
   } else {
     init();
     initHeroVideo();
     initFilmstrip();
     initVideoCards();
-    initLightbox();
   }
 })();

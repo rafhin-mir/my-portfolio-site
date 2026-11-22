@@ -27,7 +27,7 @@ pageScripts:
 
   <div class="contact-columns">
     <div class="contact-form-col">
-      <form class="contact-form" id="contactForm" action="https://formspree.io/f/xaeelwez" method="POST" novalidate>
+      <form class="contact-form" id="contactForm" data-email="{{ contact.email }}" action="https://formspree.io/f/xaeelwez" method="POST" novalidate>
         <div class="field">
           <label class="field-label" for="cf-name">Name</label>
           <input class="field-input" type="text" id="cf-name" name="name" autocomplete="name" aria-describedby="cf-name-error" required>

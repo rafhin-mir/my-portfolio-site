@@ -248,19 +248,19 @@ eleventyExcludeFromCollections: true
     </button>
 
     <div class="rows">
-      <a class="row" href="tel:+16395600919">
+      <a class="row" href="tel:{{ contact.phoneHref }}">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.7 2.34a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.74-1.27a2 2 0 0 1 2.11-.45c.74.34 1.53.57 2.34.7A2 2 0 0 1 22 16.92z"/></svg></span>
         <span class="txt"><span class="lbl">Call</span><span class="val">+1 639 560 0919</span></span>
       </a>
 
-      <a class="row" href="sms:+16395600919">
+      <a class="row" href="sms:{{ contact.phoneHref }}">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
         <span class="txt"><span class="lbl">Text</span><span class="val">Send a message</span></span>
       </a>
 
-      <a class="row" id="emailRow" href="mailto:rafhin.visual@gmail.com">
+      <a class="row" id="emailRow" href="mailto:{{ contact.email }}">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></span>
-        <span class="txt"><span class="lbl">Email</span><span class="val">rafhin.visual@gmail.com</span></span>
+        <span class="txt"><span class="lbl">Email</span><span class="val">{{ contact.email }}</span></span>
       </a>
 
       <a class="row" href="https://rafhin.com" target="_blank" rel="noopener">
@@ -299,8 +299,8 @@ eleventyExcludeFromCollections: true
         'FN:Rafhin Mir',
         'ORG:Rafhin Visuals',
         'TITLE:Creative Director & Filmmaker',
-        'TEL;TYPE=CELL,VOICE:+16395600919',
-        'EMAIL;TYPE=WORK,INTERNET:rafhin.visual@gmail.com',
+        'TEL;TYPE=CELL,VOICE:{{ contact.phoneHref }}',
+        'EMAIL;TYPE=WORK,INTERNET:{{ contact.email }}',
         'URL:https://rafhin.com',
         'ADR;TYPE=WORK:;;;Toronto;ON;;Canada',
         'NOTE:Cinematic production studio. Built with intent. Made to last.',
@@ -324,7 +324,7 @@ eleventyExcludeFromCollections: true
         emailRow.addEventListener('click', function(e) {
           e.preventDefault();
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText('rafhin.visual@gmail.com').then(function() {
+            navigator.clipboard.writeText('{{ contact.email }}').then(function() {
               showToast('Email copied');
             }).catch(function() {
               window.location.href = emailRow.href;

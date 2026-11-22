@@ -284,7 +284,8 @@
       // Smooothy-style drag: real momentum that carries past the finger lifting
       // off and decays smoothly back into the ambient auto-scroll, instead of
       // a hard 1:1 follow that abruptly resumes a constant speed after a pause.
-      var AMBIENT_SPEED = 0.3;   // px/frame once settled
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var AMBIENT_SPEED = reduceMotion ? 0 : 0.3; // px/frame once settled; drag still works with reduced motion
       var MAX_FLICK_SPEED = 6;   // px/frame cap so a hard flick doesn't blow past neighbours
       var DECAY = 0.95;          // momentum falloff per frame
       var SETTLE_LERP = 0.06;    // how quickly speed eases back to ambient after momentum dies out
@@ -313,12 +314,28 @@
           if (Math.abs(speed) < MIN_MOMENTUM) mode = 'auto';
         }
         // 'drag' mode: offset is driven directly by touchmove below, not here
+        if (visible) requestAnimationFrame(tick);
+        else ticking = false;
+      }
+
+      // Only run the per-frame loop while the rail is on screen.
+      var visible = true;
+      var ticking = false;
+      function startTicking() {
+        if (ticking || !loopW) return;
+        ticking = true;
         requestAnimationFrame(tick);
       }
 
       function start() {
         loopW = track.scrollWidth / 2;
-        requestAnimationFrame(tick);
+        if (window.IntersectionObserver) {
+          new IntersectionObserver(function (entries) {
+            visible = entries[0].isIntersecting;
+            if (visible) startTicking();
+          }).observe(rail);
+        }
+        startTicking();
       }
 
       rail.addEventListener('touchstart', function (e) {
@@ -438,7 +455,27 @@
       track.style.transform = 'rotateY(' + renderAngle + 'deg)';
       dragLayer.style.transform = 'rotateX(' + renderTilt + 'deg)';
 
+      if (visible || dragging) {
+        requestAnimationFrame(tick);
+      } else {
+        ticking = false;
+        lastFrameTime = null; // don't count the paused time as one huge frame on resume
+      }
+    }
+
+    // Only run the per-frame loop while the hero is on screen.
+    var visible = true;
+    var ticking = false;
+    function startTicking() {
+      if (ticking) return;
+      ticking = true;
       requestAnimationFrame(tick);
+    }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) startTicking();
+      }).observe(wrap);
     }
 
     function onDown(e) {
@@ -483,7 +520,7 @@
     window.addEventListener('pointercancel', onUp);
     wrap.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-    requestAnimationFrame(tick);
+    startTicking();
   }
 
   if (document.readyState === 'loading') {

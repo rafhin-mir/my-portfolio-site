@@ -20,9 +20,9 @@ pageScripts:
 {
   "@context": "https://schema.org",
   "@type": "VideoObject",
-  "name": "{{ video.title }}",
-  "description": "{{ video.description }}",
-  "thumbnailUrl": ["{{ video.poster }}"],
+  "name": {{ video.title | dump | safe }},
+  "description": {{ video.description | dump | safe }},
+  "thumbnailUrl": [{{ video.poster | absoluteUrl(site.url) | dump | safe }}],
   "uploadDate": "{{ video.uploadDate }}T00:00:00-06:00",
   "duration": "PT{{ video.durationSeconds }}S",
   "embedUrl": "https://player.vimeo.com/video/{{ video.vimeoId }}",
@@ -41,7 +41,7 @@ pageScripts:
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site.url }}/" },
     { "@type": "ListItem", "position": 2, "name": "Work", "item": "{{ site.url }}/work/" },
-    { "@type": "ListItem", "position": 3, "name": "{{ video.title }}", "item": "{{ site.url }}/work/{{ video.slug }}/" }
+    { "@type": "ListItem", "position": 3, "name": {{ video.title | dump | safe }}, "item": "{{ site.url }}/work/{{ video.slug }}/" }
   ]
 }
 </script>

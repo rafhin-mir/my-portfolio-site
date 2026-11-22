@@ -1,5 +1,4 @@
 const loader      = document.getElementById('pageLoader');
-const pageContent = document.getElementById('pageContent');
 
 const loaderVariant = loader ? loader.dataset.variant : 'default';
 
@@ -8,29 +7,23 @@ const loaderVariant = loader ? loader.dataset.variant : 'default';
 // A manual refresh always replays it.
 const navEntry = performance.getEntriesByType('navigation')[0];
 const isReload = navEntry && navEntry.type === 'reload';
-const introAlreadyPlayed = !isReload && loaderVariant === 'default' && sessionStorage.getItem('rv-intro-played');
+// Storage access throws when the browser blocks site data - that must never
+// stop the loader from hiding, or the page stays covered.
+let introAlreadyPlayed = false;
+try { introAlreadyPlayed = !isReload && loaderVariant === 'default' && sessionStorage.getItem('rv-intro-played'); } catch (e) {}
 
 if (loader && introAlreadyPlayed) {
   loader.remove();
 } else {
-  if (loader && loaderVariant === 'default') sessionStorage.setItem('rv-intro-played', '1');
+  try { if (loader && loaderVariant === 'default') sessionStorage.setItem('rv-intro-played', '1'); } catch (e) {}
 
   const loaderDelay = loaderVariant === 'contact' ? 1100 : 1000;
 
-  setTimeout(() => {
-    loader.classList.add('hidden');
-  }, loaderDelay);
-
-  setTimeout(() => loader.remove(), loaderDelay + 1000);
-}
-
-document.addEventListener('visibilitychange', function () {
-  if (document.visibilityState === 'visible') {
-    document.querySelectorAll('video').forEach(function (v) {
-      if (v.paused) v.play().catch(function () {});
-    });
+  if (loader) {
+    setTimeout(() => loader.classList.add('hidden'), loaderDelay);
+    setTimeout(() => loader.remove(), loaderDelay + 1000);
   }
-});
+}
 
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(e => {

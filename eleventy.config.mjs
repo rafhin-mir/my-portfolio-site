@@ -5,13 +5,10 @@ export default function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/scripts");
   eleventyConfig.addPassthroughCopy("src/favicon.ico");
 
-  // Other entries from a video collection, excluding the current one. Optionally
-  // capped at `limit` — omit it to get every other entry (client-side JS then
-  // picks a random subset on each page load so the "more work" list stays fresh).
-  eleventyConfig.addFilter("otherVideos", function(videos, currentSlug, limit) {
-    const others = videos.filter(v => v.slug !== currentSlug);
-    return limit ? others.slice(0, limit) : others;
-  });
+  // Every other entry in a video collection (client-side JS then picks a random
+  // subset on each page load so the "more work" list stays fresh).
+  eleventyConfig.addFilter("otherVideos", (videos, currentSlug) =>
+    videos.filter(v => v.slug !== currentSlug));
 
   // Resolve a possibly-relative asset path (e.g. a local poster) against the
   // site's base URL, while leaving already-absolute URLs (e.g. Vimeo CDN

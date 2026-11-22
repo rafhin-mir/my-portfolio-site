@@ -34,13 +34,6 @@
     });
   }
 
-  // Videos meant to always be running once their panel is visible (not
-  // hover-to-play). Unlike a native [autoplay] video, nothing here fetches
-  // any data until the tab that contains it is actually selected - the old
-  // markup's autoplay+preload=auto downloaded this in the background on
-  // every page load even for visitors who never opened the Café tab.
-  function initAutoplayVideos() {} // kept for the shared init() call list below; activation is tab-driven now
-
   function playAutoplayVideosIn(panel) {
     panel.querySelectorAll('.work-card-video[data-autoplay]').forEach(function (v) {
       if (v.dataset.src) {
@@ -62,71 +55,6 @@
   function pauseAutoplayVideosIn(panel) {
     panel.querySelectorAll('.work-card-video[data-autoplay]').forEach(function (v) {
       if (!v.paused) v.pause();
-    });
-  }
-
-  function initLightbox() {
-    var lb      = document.getElementById('lb');
-    var lbImg   = document.getElementById('lbImg');
-    var lbClose = document.getElementById('lbClose');
-    var lbPrev  = document.getElementById('lbPrev');
-    var lbNext  = document.getElementById('lbNext');
-    if (!lb) return;
-
-    var imgs = Array.from(document.querySelectorAll('.work-masonry .work-card img'));
-    var current = 0;
-    var lastTrigger = null;
-    var lbFocusable = [lbClose, lbPrev, lbNext];
-
-    function open(idx, triggerEl) {
-      current = idx;
-      lbImg.src = imgs[current].src;
-      lbImg.alt = imgs[current].alt;
-      if (triggerEl) lastTrigger = triggerEl;
-      lb.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-      // .lb's visibility transition (.22s, see work.css) has to actually
-      // finish before Chrome treats lbClose as focusable - a bare rAF isn't
-      // enough of a delay for focus() to stick.
-      setTimeout(function () { lbClose.focus(); }, 230);
-    }
-
-    function close() {
-      lb.classList.remove('is-open');
-      document.body.style.overflow = '';
-      if (lastTrigger) lastTrigger.focus();
-    }
-
-    function prev() { open((current - 1 + imgs.length) % imgs.length); }
-    function next() { open((current + 1) % imgs.length); }
-
-    imgs.forEach(function (img, i) {
-      var card = img.closest('.work-card');
-      card.addEventListener('click', function () { open(i, card); });
-    });
-
-    lbClose.addEventListener('click', close);
-    lbPrev.addEventListener('click', function (e) { e.stopPropagation(); prev(); });
-    lbNext.addEventListener('click', function (e) { e.stopPropagation(); next(); });
-    lb.addEventListener('click', function (e) { if (e.target === lb || e.target === document.querySelector('.lb-img-wrap')) close(); });
-
-    document.addEventListener('keydown', function (e) {
-      if (!lb.classList.contains('is-open')) return;
-      if (e.key === 'Escape') { close(); return; }
-      if (e.key === 'ArrowLeft') prev();
-      if (e.key === 'ArrowRight') next();
-
-      if (e.key === 'Tab') {
-        var first = lbFocusable[0];
-        var last  = lbFocusable[lbFocusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
     });
   }
 
@@ -208,12 +136,10 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { init(); initTabs(); initVideoCards(); initAutoplayVideos(); initLightbox(); });
+    document.addEventListener('DOMContentLoaded', function () { init(); initTabs(); initVideoCards(); });
   } else {
     init();
     initTabs();
     initVideoCards();
-    initAutoplayVideos();
-    initLightbox();
   }
 })();

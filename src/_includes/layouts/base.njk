@@ -14,6 +14,8 @@
        skipped/non-transitioned navigation, which doesn't get the View
        Transition API's own built-in "wait for styles" protection. ── #}
   <style>html{background:#050505}</style>
+  {# Without JS nothing would ever hide the intro overlay. #}
+  <noscript><style>.page-loader{display:none}</style></noscript>
 
   {# ── View transition guard: if a link is clicked again before the current
        page's own entrance transition has finished, navigating away mid-flight
@@ -172,7 +174,6 @@
   {# ── performance hints ── #}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
   {% if preloadImage %}
   <link rel="preload" as="image" href="{{ preloadImage }}" fetchpriority="high">
   {% endif %}
@@ -182,21 +183,21 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,700;0,900;1,400&family=Azeret+Mono:wght@400;500&family=IvyPresto+Display:ital,wght@0,400;1,400&display=swap"></noscript>
 
   {# ── base styles ── #}
-  <link rel="stylesheet" href="/styles/base/tokens.css">
-  <link rel="stylesheet" href="/styles/base/reset.css">
-  <link rel="stylesheet" href="/styles/base/typography.css">
-  <link rel="stylesheet" href="/styles/base/view-transitions.css">
+  <link rel="stylesheet" href="/styles/base/tokens.css?v={{ build }}">
+  <link rel="stylesheet" href="/styles/base/reset.css?v={{ build }}">
+  <link rel="stylesheet" href="/styles/base/typography.css?v={{ build }}">
+  <link rel="stylesheet" href="/styles/base/view-transitions.css?v={{ build }}">
 
   {# ── component styles ── #}
-  <link rel="stylesheet" href="/styles/components/loader.css">
-  <link rel="stylesheet" href="/styles/components/nav.css">
-  <link rel="stylesheet" href="/styles/components/footer.css">
-  <link rel="stylesheet" href="/styles/components/buttons.css">
-  <link rel="stylesheet" href="/styles/components/layout.css">
+  <link rel="stylesheet" href="/styles/components/loader.css?v={{ build }}">
+  <link rel="stylesheet" href="/styles/components/nav.css?v={{ build }}">
+  <link rel="stylesheet" href="/styles/components/footer.css?v={{ build }}">
+  <link rel="stylesheet" href="/styles/components/buttons.css?v={{ build }}">
+  <link rel="stylesheet" href="/styles/components/layout.css?v={{ build }}">
 
   {# ── page styles ── #}
   {% if pageCSS %}
-  <link rel="stylesheet" href="/styles/pages/{{ pageCSS }}">
+  <link rel="stylesheet" href="/styles/pages/{{ pageCSS }}?v={{ build }}">
   {% endif %}
 </head>
 <body>
@@ -217,22 +218,23 @@
   </div>
 
   {# ── animation library ── #}
-  {# gsap.min.js is needed on every page - nav.js's mobile overlay animation uses
+  {# Self-hosted (GSAP 3.12.5) so a CDN outage can't break nav or page scripts.
+     gsap.min.js is needed on every page - nav.js's mobile overlay animation uses
      it directly. ScrollTrigger is only registered by per-page scripts below, so
      skip it entirely on pages (like 404) that declare none. #}
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="/scripts/vendor/gsap.min.js?v={{ build }}" defer></script>
   {% if pageScripts %}
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="/scripts/vendor/ScrollTrigger.min.js?v={{ build }}" defer></script>
   {% endif %}
 
   {# ── core scripts (every page) ── #}
-  <script src="/scripts/core/nav.js" defer></script>
-  <script src="/scripts/core/loader.js" defer></script>
+  <script src="/scripts/core/nav.js?v={{ build }}" defer></script>
+  <script src="/scripts/core/loader.js?v={{ build }}" defer></script>
 
   {# ── page scripts (opt-in via frontmatter) ── #}
   {% if pageScripts %}
   {% for script in pageScripts %}
-  <script src="/scripts/pages/{{ script }}" defer></script>
+  <script src="/scripts/pages/{{ script }}?v={{ build }}" defer></script>
   {% endfor %}
   {% endif %}
 

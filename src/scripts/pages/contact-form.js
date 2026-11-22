@@ -90,7 +90,8 @@
       })
       .catch(function () {
         status.dataset.state = 'error';
-        status.innerHTML = 'Something went wrong. Email me directly at <a href="mailto:rafhin.visual@gmail.com">rafhin.visual@gmail.com</a>.';
+        var email = form.dataset.email;
+        status.innerHTML = 'Something went wrong. Email me directly at <a href="mailto:' + email + '">' + email + '</a>.';
       })
       .finally(function () {
         submitBtn.disabled = false;
