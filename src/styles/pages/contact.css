@@ -81,10 +81,10 @@ body {
 .field-input:hover { border-color: rgba(245,245,245,.55); }
 .field-input:focus-visible {
   outline: none;
-  border-color: var(--primary);
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--primary-50);
 }
-.field-input[aria-invalid="true"] { border-color: var(--primary); }
+.field-input[aria-invalid="true"] { border-color: var(--accent); }
 .field-input[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px var(--primary-50); }
 
 .field-textarea { resize: vertical; min-height: 120px; font-family: 'Archivo', sans-serif; line-height: 1.6; }

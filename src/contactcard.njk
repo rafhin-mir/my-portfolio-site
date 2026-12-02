@@ -23,7 +23,7 @@ eleventyExcludeFromCollections: true
   :root {
     --black:#050505; --black-2:#0a0a0a; --secondary:#141414;
     --white:#f5f5f5;
-    --accent:#cc2255; --accent-raw:#660033; --accent-hover:#e23a6a;
+    --accent:#401B28; --accent-raw:#30151E; --accent-hover:#30151E;
     --gold-start:#b8960c; --gold-mid:#d4af6a; --gold-end:#f0e8d0;
     --muted:rgba(245,245,245,0.70);
     --dim:rgba(245,245,245,0.55);
@@ -62,7 +62,7 @@ eleventyExcludeFromCollections: true
   .backdrop {
     position:fixed; inset:0; z-index:0; pointer-events:none;
     background:
-      radial-gradient(120% 80% at 50% -10%, rgba(204,34,85,0.16), transparent 55%),
+      radial-gradient(120% 80% at 50% -10%, rgba(64,27,40,0.16), transparent 55%),
       radial-gradient(90% 60% at 50% 120%, rgba(184,150,12,0.07), transparent 60%),
       var(--black);
   }
@@ -130,9 +130,9 @@ eleventyExcludeFromCollections: true
     padding:13px 24px; border-radius:100px; border:none; cursor:pointer;
     text-decoration:none;
     transition:background 0.2s ease, transform 0.2s var(--ease-btn), box-shadow 0.2s ease;
-    box-shadow:0 8px 28px rgba(204,34,85,0.28);
+    box-shadow:0 8px 28px rgba(64,27,40,0.28);
   }
-  .save:hover { background:var(--accent-hover); transform:translateY(-2px); box-shadow:0 12px 34px rgba(204,34,85,0.36); }
+  .save:hover { background:var(--accent-hover); transform:translateY(-2px); box-shadow:0 12px 34px rgba(64,27,40,0.36); }
   .save:active { transform:translateY(0); }
   .save svg { width:16px; height:16px; }
 
@@ -151,8 +151,8 @@ eleventyExcludeFromCollections: true
   .row .ic {
     width:34px; height:34px; flex:none; border-radius:9px;
     display:grid; place-items:center;
-    background:rgba(204,34,85,0.10); border:1px solid rgba(204,34,85,0.18);
-    color:var(--accent);
+    background:rgba(64,27,40,0.10); border:1px solid rgba(64,27,40,0.18);
+    color:#B3344E;
   }
   .row .ic svg { width:16px; height:16px; }
   .row .txt { display:flex; flex-direction:column; gap:2px; min-width:0; }
@@ -183,7 +183,7 @@ eleventyExcludeFromCollections: true
     display:flex; align-items:center; gap:8px;
   }
   .toast.show { opacity:1; transform:translate(-50%, 0); }
-  .toast svg { width:15px; height:15px; color:var(--accent); }
+  .toast svg { width:15px; height:15px; color:#B3344E; }
 
   /* desktop */
   @media (min-width: 640px) {

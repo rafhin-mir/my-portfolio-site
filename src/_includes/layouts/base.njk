@@ -221,6 +221,7 @@
   {# ── component styles ── #}
   <link rel="stylesheet" href="/styles/components/loader.css?v={{ build }}">
   <link rel="stylesheet" href="/styles/components/nav.css?v={{ build }}">
+  <link rel="stylesheet" href="/styles/components/nav-cards.css?v={{ build }}">
   <link rel="stylesheet" href="/styles/components/footer.css?v={{ build }}">
   <link rel="stylesheet" href="/styles/components/buttons.css?v={{ build }}">
   <link rel="stylesheet" href="/styles/components/layout.css?v={{ build }}">
@@ -237,7 +238,6 @@
   <div id="pageContent" style="opacity:1">
 
     {% include "components/nav.njk" %}
-    {% include "components/nav-overlay.njk" %}
 
     <main>
       {{ content | safe }}
@@ -246,6 +246,8 @@
     {% include "components/footer.njk" %}
 
   </div>
+
+  {% include "components/nav-cards.njk" %}
 
   {# ── animation library ── #}
   {# Self-hosted (GSAP 3.12.5) so a CDN outage can't break nav or page scripts.
@@ -258,7 +260,7 @@
   {% endif %}
 
   {# ── core scripts (every page) ── #}
-  <script src="/scripts/core/nav.js?v={{ build }}" defer></script>
+  <script src="/scripts/core/nav-cards.js?v={{ build }}" defer></script>
   <script src="/scripts/core/loader.js?v={{ build }}" defer></script>
 
   {# ── page scripts (opt-in via frontmatter) ── #}

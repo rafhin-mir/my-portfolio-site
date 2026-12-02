@@ -12,7 +12,7 @@
   inset: 0;
   background:
     radial-gradient(ellipse 70% 80% at 75% 50%, rgba(14,14,14,.0) 0%, var(--black) 80%),
-    radial-gradient(ellipse 40% 60% at 20% 90%, rgba(204,34,85,.08) 0%, transparent 70%);
+    radial-gradient(ellipse 40% 60% at 20% 90%, rgba(64,27,40,.08) 0%, transparent 70%);
 }
 .hero-content {
   position: absolute;
@@ -47,6 +47,10 @@
   border-radius: 9999px;
   background: var(--gradient-gold-stripe);
   margin: 0 0 16px;
+}
+/* trial: hero stripe fades from the text white into the Bright Burgundy accent */
+.hero-content .hero-stripe {
+  background: linear-gradient(to right, var(--white), var(--accent));
 }
 
 /* ── scroll indicator ── */
@@ -302,7 +306,7 @@
   box-shadow: var(--shadow-elevated);
   transition: transform .4s cubic-bezier(0.22, 1, 0.36, 1), border-color .4s ease;
 }
-.creation-card:hover { transform: translateY(-6px); border-color: rgba(204,34,85,.4); }
+.creation-card:hover { transform: translateY(-6px); border-color: rgba(179,52,78,.4); }
 .creation-overlay {
   position: absolute;
   inset: 0;
@@ -377,7 +381,7 @@
 .creation-card-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(180,40,10,.12) 0%, transparent 65%);
+  background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(64,27,40,.12) 0%, transparent 65%);
 }
 .creation-play-btn {
   position: absolute;
@@ -407,13 +411,13 @@
   border-radius: 100px;
 }
 .creation-badge--soon {
-  background: rgba(102,0,51,.2);
+  background: var(--burgundy-subtle);
   color: var(--primary-tint);
-  border: 1px solid rgba(204,34,85,.35);
+  border: 1px solid rgba(179,52,78,.35);
 }
 .creation-card--featured {
   height: 520px;
-  background: linear-gradient(160deg, #0a0808 0%, #180c0a 40%, #0e0606 100%);
+  background: linear-gradient(160deg, var(--charcoal) 0%, var(--burgundy-subtle) 40%, var(--charcoal) 100%);
 }
 .creation-body--featured {
   align-items: flex-start;
@@ -448,7 +452,7 @@
   background: linear-gradient(135deg, #1a1510, #2c1e0a, #100c06);
 }
 .creation-card--sub-b {
-  background: linear-gradient(135deg, #0e0c0c, #1a1414, #0a0808);
+  background: linear-gradient(135deg, var(--charcoal), var(--burgundy-subtle), var(--charcoal));
 }
 .creation-body--sub {
   align-items: flex-start;
@@ -599,7 +603,7 @@
   transition: transform .2s cubic-bezier(.25,.46,.45,.94), color .2s ease;
 }
 .showcase-link:hover { color: var(--white); transform: translateX(4px); }
-.showcase-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 2px; }
+.showcase-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 
 /* ── brands ── */
 .brands-section {
@@ -732,7 +736,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(ellipse 60% 50% at 50% 30%, rgba(204,34,85,.12) 0%, transparent 70%);
+  background: radial-gradient(ellipse 60% 50% at 50% 30%, rgba(64,27,40,.12) 0%, transparent 70%);
 }
 .cta-inner {
   position: relative;

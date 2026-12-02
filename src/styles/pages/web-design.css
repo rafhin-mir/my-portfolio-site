@@ -56,11 +56,12 @@
 .wds-hero-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
 .wds-hero-link {
   color: var(--white); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-  text-decoration: underline; text-decoration-color: var(--primary); text-decoration-thickness: 2px; text-underline-offset: 7px;
+  text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 7px;
   transition: color .2s ease;
 }
 .wds-hero-link:hover { color: var(--primary-tint); }
 .wds-hero-link:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 2px; }
+
 .wds-hero::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; z-index: 0; pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--burgundy));
@@ -93,7 +94,7 @@
   border-radius: 14px; background: var(--burgundy-deep); border: 1px solid rgba(245,245,245,.14);
   transition: flex-basis .45s cubic-bezier(.25,1,.5,1), flex-grow .45s cubic-bezier(.25,1,.5,1), border-color .3s ease;
 }
-.wds-work-item.is-active { flex: 1 1 auto; border-color: var(--primary); box-shadow: 0 30px 80px -30px rgba(0,0,0,.7); }
+.wds-work-item.is-active { flex: 1 1 auto; border-color: var(--accent); box-shadow: 0 30px 80px -30px rgba(0,0,0,.7); }
 .wds-work-shot { position: absolute; inset: 0; overflow: hidden; }
 .wds-work-shot img {
   position: absolute; top: 0; left: 0; width: max(100%, 480px); height: auto;
@@ -136,7 +137,7 @@
 }
 .wds-zigzag-fill {
   position: absolute; left: 50%; top: 0; width: 1px; height: 100%;
-  background: linear-gradient(to bottom, var(--primary), rgba(204,34,85,.55));
+  background: linear-gradient(to bottom, var(--white), rgba(245,245,245,.55));
   transform: translateX(-50%) scaleY(0);
   transform-origin: top;
   will-change: transform;
@@ -151,7 +152,7 @@
   transition: background .4s ease, box-shadow .4s ease, transform .4s cubic-bezier(.22, 1, .36, 1);
 }
 .wds-zz-dot.is-lit {
-  background: var(--primary);
+  background: var(--white);
   box-shadow: 0 0 0 5px var(--section-bg, var(--black));
   transform: scale(1.15);
 }
@@ -171,7 +172,7 @@
   text-transform: uppercase; display: block; margin: 0 0 44px; color: var(--white);
 }
 .wds-cta-btn {
-  display: inline-flex; align-items: center; gap: 8px; background: var(--white); color: #8c1a3d;
+  display: inline-flex; align-items: center; gap: 8px; background: var(--white); color: var(--burgundy-rich);
   font-family: 'Archivo', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
   padding: 16px 32px; border-radius: 100px; text-decoration: none;
   box-shadow: 0 14px 34px -12px rgba(0,0,0,.45);

@@ -68,8 +68,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 60% 50% at 50% 32%, rgba(102,0,51,.07) 0%, transparent 65%),
-    radial-gradient(ellipse 40% 40% at 18% 82%, rgba(102,0,51,.05) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 32%, rgba(64,27,40,.07) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 40% at 18% 82%, rgba(64,27,40,.05) 0%, transparent 60%),
     radial-gradient(ellipse 35% 35% at 82% 70%, rgba(180,150,20,.03) 0%, transparent 60%);
 }
 .work-hero-watermark {
@@ -219,7 +219,7 @@
   display: block;
 }
 .work-card:hover { border-color: rgba(245,245,245,.22); }
-.work-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.work-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .work-card--shadow { box-shadow: var(--shadow-elevated); }
 .work-card--r12 { border-radius: 12px; }
 /* reset for cards rendered as <button> (photo-only cards that open a lightbox instead of navigating) */

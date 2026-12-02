@@ -83,7 +83,7 @@
   transition: color .2s ease;
 }
 .footer-legal a:hover { color: var(--white); }
-.footer-legal a:focus-visible { outline: 2px solid var(--primary-tint); outline-offset: 3px; border-radius: 2px; }
+.footer-legal a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
 @media (max-width: 768px) {
   .site-footer { padding: 40px 24px 24px; }

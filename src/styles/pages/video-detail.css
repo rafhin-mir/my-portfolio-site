@@ -19,7 +19,7 @@
   transition: color .2s ease, transform .2s cubic-bezier(.25,.46,.45,.94);
 }
 .wd-back:hover { color: var(--white); transform: translateX(-4px); }
-.wd-back:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 2px; }
+.wd-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 
 .wd-video-wrap {
   position: relative;
@@ -61,7 +61,7 @@
   height: 32px;
   border-radius: 50%;
   border: 2px solid rgba(245,245,245,.15);
-  border-top-color: var(--primary);
+  border-top-color: var(--accent);
   animation: wd-spin .8s linear infinite;
 }
 @keyframes wd-spin { to { transform: rotate(360deg); } }
@@ -95,7 +95,7 @@
   inset: 0;
   background:
     linear-gradient(180deg, rgba(5,5,5,.5) 0%, rgba(5,5,5,.8) 100%),
-    radial-gradient(circle at 50% 40%, rgba(204,34,85,.18), transparent 60%);
+    radial-gradient(circle at 50% 40%, rgba(64,27,40,.18), transparent 60%);
   mix-blend-mode: multiply;
 }
 .wd-video-fallback-content {
@@ -190,7 +190,7 @@
   transition: transform .3s cubic-bezier(.25,.46,.45,.94);
 }
 .wd-more-item:hover { transform: translateY(-4px); }
-.wd-more-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.wd-more-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .wd-more-poster {
   position: absolute;
   inset: 0;

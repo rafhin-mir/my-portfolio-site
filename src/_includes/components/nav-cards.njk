@@ -1,0 +1,30 @@
+{# Card menu that sits behind #pageContent; the page shrinks away to reveal it. #}
+{%- set cards = [
+  { key: 'automotive', label: 'Automotive', href: '/automotive/', line: 'Films and stills for cars, owners and brands', img: '/assets/images/posters/automotive/hero.jpg', tone: 'var(--charcoal)' },
+  { key: 'services',   label: 'Services',   href: '/services/',   line: 'Film, photo, short-form and websites',          img: '/assets/images/BTS-5.jpg',                tone: 'var(--burgundy-subtle)' },
+  { key: 'web-design', label: 'Web Design', href: '/web-design/', line: 'Hand-coded sites for local businesses',          img: '/assets/images/web-design/lees-desktop.webp', tone: 'var(--burgundy-dark)' },
+  { key: 'about',      label: 'About',      href: '/about/',      line: 'One person behind the camera and the code',      img: '/assets/images/about/about-me-300zx.jpg', tone: 'var(--burgundy-rich)' }
+] %}
+<div class="cardnav" id="navOverlay" role="dialog" aria-modal="true" aria-label="Site navigation">
+  <div class="cardnav-bar">
+    <a href="/" class="cardnav-home"><img src="{{ site.logo }}" alt="{{ site.name }} home"></a>
+    <div class="cardnav-bar-right">
+      <a href="/contact/" class="cardnav-text">Contact</a>
+      <button type="button" class="cardnav-text cardnav-close" id="cardnavClose">Close</button>
+    </div>
+  </div>
+  <ul class="cardnav-list">
+    {%- for c in cards %}
+    <li>
+      <a href="{{ c.href }}" class="cardnav-card" style="--tone: {{ c.tone }}"{% if pageKey == c.key %} aria-current="page"{% endif %}>
+        <span class="cardnav-face">
+          <img class="cardnav-mark" src="{{ site.logo }}" alt="">
+          <span class="cardnav-line">{{ c.line }}</span>
+          <span class="cardnav-title">{{ c.label }}</span>
+        </span>
+        <span class="cardnav-img"><img src="{{ c.img }}" alt="" loading="lazy" decoding="async"></span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+</div>

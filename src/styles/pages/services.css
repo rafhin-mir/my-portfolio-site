@@ -130,7 +130,7 @@
   transition: background .3s ease;
 }
 .svc-card:hover::before {
-  background: rgba(204,34,85,.4);
+  background: rgba(179,52,78,.4);
 }
 .svc-icon {
   width: 36px;
@@ -141,7 +141,7 @@
   display: block;
 }
 .svc-card:hover .svc-icon {
-  color: var(--primary);
+  color: var(--accent);
 }
 .svc-name {
   font-weight: 900;
@@ -179,7 +179,7 @@
   content: '-';
   position: absolute;
   left: 0;
-  color: rgba(204,34,85,.4);
+  color: rgba(179,52,78,.4);
 }
 .svc-tags {
   display: flex;
@@ -282,7 +282,7 @@ details[open] .acc-name { color: var(--primary-tint); }
   line-height: 1;
   flex-shrink: 0;
 }
-details[open] .acc-icon { transform: rotate(45deg); color: var(--primary); }
+details[open] .acc-icon { transform: rotate(45deg); color: var(--accent); }
 .acc-body {
   overflow: hidden;
   height: 0;
@@ -317,7 +317,7 @@ details .acc-body { display: block !important; }
   content: '-';
   position: absolute;
   left: 0;
-  color: rgba(204,34,85,.4);
+  color: rgba(179,52,78,.4);
   font-size: 11px;
 }
 
