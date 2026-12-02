@@ -10,6 +10,7 @@ const reduce   = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tl = null;
 let opener = null;
 let paused = [];
+let lockY = 0;
 
 menu.inert = true;
 
@@ -23,7 +24,7 @@ function setExpanded(open) {
 }
 
 function openMenu() {
-  const y = scrollY;
+  const y = lockY = scrollY;
   const phone = innerWidth <= 760;
   // the shrunk page tucks in just under the cards, always leaving a visible peek
   const peek = Math.min(menu.querySelector('.cardnav-list').getBoundingClientRect().bottom + (phone ? 20 : 48), innerHeight - 110);
@@ -83,6 +84,8 @@ page.addEventListener('click', (e) => {
 const blockScroll = (e) => { if (isOpen()) e.preventDefault(); }; // the menu itself never scrolls
 addEventListener('wheel', blockScroll, { passive: false });
 addEventListener('touchmove', blockScroll, { passive: false });
+// keys, scrollbar drag and trackpad momentum still scroll, so pin the page where it was
+addEventListener('scroll', () => { if (isOpen() && scrollY !== lockY) scrollTo(0, lockY); });
 
 // load the card photos once the page has settled, so they aren't decoding mid-animation
 addEventListener('load', () => setTimeout(() => {
