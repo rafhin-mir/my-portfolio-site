@@ -1,68 +1,68 @@
-# Rafhin Visuals — Portfolio Site
+# Rafhin Visuals: Portfolio Site
 
-[![Live Site](https://img.shields.io/badge/live-rafhin.com-cc2255?style=flat-square)](https://www.rafhin.com)
+[![Live Site](https://img.shields.io/badge/live-rafhin.com-B3344E?style=flat-square)](https://www.rafhin.com)
 [![Built with Eleventy](https://img.shields.io/badge/built%20with-Eleventy%20v3-333?style=flat-square)](https://www.11ty.dev/)
 [![Hosted on Vercel](https://img.shields.io/badge/hosted%20on-Vercel-black?style=flat-square)](https://vercel.com)
 
-Official portfolio website for **Rafhin Visuals**, a video and photo production studio based in Toronto, Ontario, serving the GTA and clients across Canada. Automotive films, brand campaigns, short-form content, and photography — presented with a dark, cinematic aesthetic and refined motion design.
+The website for **Rafhin Visuals**, a one-person video, photo and web design studio in Toronto, serving the GTA (including Durham Region) and clients across Canada. It covers automotive films and car photography; brand, event, wedding and café content; short-form video; and hand-coded websites for local businesses.
 
-**Live at: [www.rafhin.com](https://www.rafhin.com)**
+**Live at [www.rafhin.com](https://www.rafhin.com).** Every push to `main` deploys automatically.
+
+This README is written so the whole site can be understood, maintained, or rebuilt from scratch using only this file and the repo.
+
+---
+
+## Quick start
+
+```bash
+git clone https://github.com/rafhin-mir/my-portfolio-site.git
+cd my-portfolio-site
+npm install
+npm start            # http://localhost:3000, rebuilds on every save
+```
+
+| Command | What it does |
+|---|---|
+| `npm start` | Dev server on port 3000 with live reload. |
+| `npx @11ty/eleventy --serve --port 3010` | Same, on another port. It listens on your network too, so a phone on the same Wi‑Fi can open `http://<your-mac-ip>:3010`. |
+| `npm run build` | Production build into `_site/`. |
+| `npm run check` | Clean build plus the safety check (see [Checks](#checks-before-you-push)). **Run this before every push.** |
+
+Requirements: Node.js 18 or newer (developed on Node 25). Eleventy is the only runtime dependency; Puppeteer is a dev dependency used for screenshots.
 
 ---
 
 ## Contents
 
-- [Pages](#pages)
-- [Stack](#stack)
-- [Project Structure](#project-structure)
-- [Key Implementation Notes](#key-implementation-notes)
-- [Local Development](#local-development)
-- [Deployment](#deployment)
-- [Known Gaps](#known-gaps)
-- [Contact](#contact)
+1. [What the site is](#what-the-site-is)
+2. [Stack](#stack)
+3. [Project structure](#project-structure)
+4. [How a page is put together](#how-a-page-is-put-together)
+5. [Pages](#pages)
+6. [Data files](#data-files)
+7. [Design system](#design-system)
+8. [Navigation (card menu)](#navigation-card-menu)
+9. [Site-wide behaviour](#site-wide-behaviour)
+10. [SEO and AI discovery](#seo-and-ai-discovery)
+11. [Contact form, analytics and third parties](#contact-form-analytics-and-third-parties)
+12. [Hosting and deployment](#hosting-and-deployment)
+13. [Common tasks](#common-tasks)
+14. [Checks before you push](#checks-before-you-push)
+15. [Rebuilding from scratch](#rebuilding-from-scratch)
+16. [Gotchas worth knowing](#gotchas-worth-knowing)
+17. [Known gaps](#known-gaps)
+18. [Contact](#contact)
 
 ---
 
-## Pages
+## What the site is
 
-### Home (`/`)
-Full-viewport hero with a 3D rotating card carousel featuring real video assets, all playing simultaneously. Cards render in grayscale and switch to full colour on hover (desktop only — stays grayscale on mobile). The carousel enters with a GSAP tilt animation that settles into a continuous CSS float, with an `IntersectionObserver` pausing/resuming playback as the hero scrolls in and out of view.
+- **Who it's for:** car owners, enthusiasts, dealerships and brands (automotive work); local businesses that need a website, photography or video (the GTA trades, cafés, event and wedding clients).
+- **What it must do:** show the work first, then get the visitor to the contact form.
+- **Look and feel:** dark, cinematic and editorial. Near-black backgrounds, white type, a restrained burgundy palette, real photography and video (never stock).
+- **The rule above all:** it must look **bespoke, never AI- or template-made**. In practice that means cutting labels, numbers and decoration rather than adding them; no generic card grids with tag pills; no bright colour fields; no buzzword copy.
 
-**Section order (top → bottom):** Hero carousel → Mission statement → Client/brand logo grid → Featured Work showcase (horizontal accordion) → Client Work rail (9:16 vertical accordion) → About the Studio → Key Expertise grid → Collaborate CTA.
-
-All showcase videos are local, pre-compressed hover-preview clips (not live Vimeo embeds) — this eliminates iframe-load flash and keeps hover response instant.
-
-### Automotive (`/automotive/`)
-Dedicated automotive filmmaking page: fullscreen autoplay hero video, a 3-column animated filmstrip (seamless infinite scroll), a Bring a Trailer listings section, a video work grid, a photography masonry gallery, and a closing CTA.
-
-### Work (`/work/<slug>/`) — video detail pages
-One shared Nunjucks template (`video-detail.njk`) drives a unique page per film via Eleventy pagination over `src/_data/clientVideos.json`. Each entry produces its own page with an embedded Vimeo player, `VideoObject` + `BreadcrumbList` structured data, and a "More Work" grid that shuffles a random subset of other films on every load.
-
-Adding a new film is a two-step process: append an entry to `clientVideos.json`, then link to `/work/<slug>/` from wherever it should appear — no template duplication required.
-
-### Work (`/work/`) — portfolio index
-Filterable project grid (All, Real Estate, Weddings, Events, Café). The automotive-adjacent content is real; the Events/Weddings/Café tabs are still placeholder imagery pending real client photos — see [Known Gaps](#known-gaps).
-
-### Services (`/services/`)
-Four service cards (Film & Video, Photography & Composites, Short Form & UGC, Website Design & Build), each with an icon, description, a short "includes" list, and tag pills. On wide viewports (≥1440px) a sticky intro column sits beside the grid so it doesn't read as empty space on large monitors; below that it's a plain 2×2 grid. A "How We Work" process accordion and CTA follow. Includes `Service` + `OfferCatalog` JSON-LD.
-
-### About (`/about/`)
-Single-page biography: two-column intro (photo + copy), a `Person` JSON-LD schema, a location section, and a closing CTA.
-
-### Contact (`/contact/`)
-Contact form (name/email/message via Formspree) plus direct links to email, Instagram, and phone. Includes a short consent line linking to the Privacy Policy. A companion vCard-style page lives at `/contactcard/` (`noindex`) for sharing a scannable digital business card.
-
-### FAQ (`/faq/`)
-Ten Q&As with `FAQPage` JSON-LD, grounded only in facts stated elsewhere on the site. Deliberately **not** linked from navigation or the footer — it exists for search/AI-answer-engine discovery, not for a visitor who already knows the site.
-
-### Privacy Policy (`/privacy/`) & Terms of Use (`/terms/`)
-Plain-language pages covering what data the contact form and analytics actually collect, the third-party services involved (Google Analytics, Google Fonts, Formspree, Vimeo, Vercel), and basic content-ownership terms. Linked from the footer.
-
-### 404 (`/404.html`)
-Custom not-found page matching the site's dark theme, served `noindex, follow` via a per-page `robotsMeta` override.
-
-### `/llms.txt`
-A plain-markdown summary of the site aimed at AI crawlers/agents — an emerging, unofficial convention, cheap to publish and not relied on as a primary SEO channel.
+Product context (audience, tone, positioning) lives in `PRODUCT.md` when present. The colour rules live in [`.claude/skills/rafhin-palette/SKILL.md`](.claude/skills/rafhin-palette/SKILL.md).
 
 ---
 
@@ -70,136 +70,437 @@ A plain-markdown summary of the site aimed at AI crawlers/agents — an emerging
 
 | Layer | Technology |
 |---|---|
-| Static site generator | [Eleventy (11ty) v3](https://www.11ty.dev/) with Nunjucks templating |
-| Styling | Vanilla CSS — design tokens, component styles, one stylesheet per page |
-| Animations | [GSAP 3](https://greensock.com/gsap/) + ScrollTrigger, plus the CSS View Transitions API for cross-page blur crossfades |
-| Fonts | Archivo (sans), IvyPresto Display (serif/italic), Azeret Mono (mono) via Google Fonts |
-| Hosting | GitHub → Vercel (production), auto-deployed on push to `main` |
-
-**Brand accent:** `--primary: #cc2255` / `--primary-tint: #d44c75` (the tint is used wherever the accent sits on small/normal text, since the raw primary fails WCAG AA contrast on black — large bold headings can use the raw primary)
+| Site generator | [Eleventy (11ty) v3](https://www.11ty.dev/), Nunjucks templates, JSON data files |
+| Styling | Plain CSS: design tokens, component styles, one stylesheet per page. No framework, no build step for CSS. |
+| Motion | [GSAP 3.12.5](https://gsap.com/) + ScrollTrigger, **self-hosted** in `src/scripts/vendor/` so a CDN outage can't break the site. CSS View Transitions API for cross-page blur fades. |
+| Fonts | Google Fonts: **Archivo** (all sans text, weights 400 to 900) and **Azeret Mono**. Italic display lines ask for **IvyPresto Display**, which Google doesn't serve, so they render in the browser's serif. See [Gotchas](#gotchas-worth-knowing). |
+| Video | Local MP4s for previews and loops (`src/assets/video/`), Vimeo embeds for full films. |
+| Forms | [Formspree](https://formspree.io) |
+| Analytics | Google Analytics 4 + Vercel Speed Insights |
+| Hosting | GitHub → Vercel, auto-deploy on push to `main` |
 
 ---
 
-## Project Structure
+## Project structure
 
 ```
-src/
-├── _data/
-│   ├── site.json            # Name, tagline, logo, favicon, URL, OG image, GA id, NAP
-│   ├── nav.json              # Navigation links and active keys
-│   ├── contact.json          # Email, phone, Instagram
-│   ├── social.json           # Social media links
-│   └── clientVideos.json     # One entry per film: slug, title, category, vimeoId, aspectRatio,
-│                              #   poster, description, durationSeconds, uploadDate — drives every
-│                              #   /work/<slug>/ page plus the homepage/automotive video cards
+portfolio-site/
+├── src/                          # Everything that becomes the website
+│   ├── _data/                    # JSON (and one JS) data available to every template
+│   │   ├── site.json             # Name, tagline, description, URL, logo, favicons, OG image, GA id, location
+│   │   ├── nav.json              # Top-bar links (label, href, key)
+│   │   ├── contact.json          # Email, phone, Instagram
+│   │   ├── social.json           # Instagram, TikTok, YouTube links + icon names
+│   │   ├── clientVideos.json     # One entry per film → /work/<slug>/ pages, cards, sitemap, llms.txt
+│   │   ├── automotivePhotos.json # The Automotive photography gallery (src, alt, landscape flag)
+│   │   ├── webProjects.json      # Websites built (Web Design page, JSON-LD, llms.txt)
+│   │   ├── faqs.json             # FAQ: visible accordion + FAQPage JSON-LD + llms.txt
+│   │   └── build.js              # A per-build id used as ?v= on CSS/JS (cache busting)
+│   │
+│   ├── _includes/
+│   │   ├── layouts/base.njk      # The one HTML shell every page uses
+│   │   ├── components/
+│   │   │   ├── nav.njk           # Fixed top bar: logo, links, menu button
+│   │   │   ├── nav-cards.njk     # The card menu (sits behind the page)
+│   │   │   ├── footer.njk        # Logo, socials, nav links, legal links
+│   │   │   └── loader.njk        # Logo intro overlay (variant per page)
+│   │   └── icons/                # Inline SVG icons (instagram, tiktok, youtube)
+│   │
+│   ├── assets/
+│   │   ├── images/               # Per-page images, video posters, galleries, web-design screenshots
+│   │   ├── video/                # 3D (home carousel), Showcase, Client Section, Work, automotive
+│   │   ├── logos/                # rafhin-white / rafhin-black (PNG + SVG), RV monogram
+│   │   └── icons/                # Favicons and touch icons
+│   │
+│   ├── scripts/
+│   │   ├── core/                 # On every page: nav-cards.js (menu), loader.js (intro)
+│   │   ├── pages/                # One script per page that needs one (opt-in via front matter)
+│   │   └── vendor/               # gsap.min.js, ScrollTrigger.min.js
+│   │
+│   ├── styles/
+│   │   ├── base/                 # tokens.css, reset.css, typography.css, view-transitions.css
+│   │   ├── components/           # nav, nav-cards, footer, buttons, loader, layout
+│   │   └── pages/                # One stylesheet per page
+│   │
+│   ├── index.njk                 # Home  /
+│   ├── automotive.njk            # /automotive/
+│   ├── work.njk                  # /work/
+│   ├── video-detail.njk          # /work/<slug>/  (one template, one page per film)
+│   ├── services.njk              # /services/
+│   ├── web-design.njk            # /web-design/
+│   ├── about.njk                 # /about/
+│   ├── contact.njk               # /contact/
+│   ├── contactcard.njk           # /contactcard/  (standalone digital business card, noindex)
+│   ├── faq.njk                   # /faq/
+│   ├── privacy.njk, terms.njk    # /privacy/, /terms/
+│   ├── 404.njk                   # /404.html
+│   ├── sitemap.njk               # /sitemap.xml  (generated)
+│   ├── robots.njk                # /robots.txt
+│   ├── llms.njk                  # /llms.txt     (generated, for AI assistants)
+│   └── favicon.ico
 │
-├── _includes/
-│   ├── layouts/
-│   │   └── base.njk          # HTML shell — critical inline background, styles, fonts, GSAP,
-│   │                          #   view-transition guard, SEO meta, JSON-LD, OG/Twitter tags
-│   └── components/
-│       ├── nav.njk, nav-overlay.njk   # Fixed nav + full-screen mobile overlay
-│       ├── footer.njk                  # Logo, socials, nav links, legal links, copyright
-│       └── loader.njk                  # Page entrance loader
-│
-├── assets/
-│   ├── images/                # Per-page image assets, video posters, photography galleries
-│   ├── video/                 # Hero carousel, showcase/client-work preview clips, filmstrip clips
-│   ├── logos/                 # Studio logo files
-│   └── icons/                 # Favicon assets
-│
-├── scripts/
-│   ├── core/
-│   │   ├── loader.js           # Fades out the loader, replays the intro once per session
-│   │   └── nav.js               # Hamburger toggle, overlay open/close
-│   └── pages/                   # One GSAP/behaviour script per page that needs one
-│
-├── video-detail.njk            # Shared template, paginated over clientVideos → /work/<slug>/
-├── work.njk, automotive.njk, services.njk, about.njk, contact.njk, index.njk
-├── faq.njk, privacy.njk, terms.njk, llms.njk
-├── 404.njk                      # Custom not-found page (permalink: /404.html)
-├── contactcard.njk              # Standalone noindex digital business card
-├── robots.njk, sitemap.njk      # → /robots.txt, /sitemap.xml (sitemap built dynamically)
-│
-└── styles/
-    ├── base/                    # tokens.css, reset.css, typography.css, view-transitions.css
-    ├── components/               # nav, footer, buttons, loader, layout
-    └── pages/                    # One stylesheet per page
-
-eleventy.config.mjs              # Passthrough copies + two custom filters:
-                                  #   otherVideos  — filters clientVideos to "everything but the current slug"
-                                  #   absoluteUrl  — resolves a possibly-relative asset path against site.url,
-                                  #                  leaving already-absolute URLs (e.g. Vimeo CDN) untouched
-
-vercel.json                      # trailingSlash: true (matches every internal link), immutable
-                                  #   caching for video, cache-with-revalidation for CSS/JS/images
+├── eleventy.config.mjs           # Passthrough copies + two filters (otherVideos, absoluteUrl)
+├── vercel.json                   # Trailing slashes + cache headers
+├── check.mjs                     # Post-build safety check (npm run check)
+├── serve.mjs, screenshot.mjs     # Helpers: dev server on :3000, Puppeteer screenshots
+├── CLAUDE.md                     # Instructions for AI coding assistants working on this repo
+└── .claude/skills/rafhin-palette # The official colour palette rules
 ```
 
----
-
-## Key Implementation Notes
-
-### Cross-page transitions & the white-flash fix
-Navigation uses the CSS View Transitions API (`@view-transition { navigation: auto }`) for a blur crossfade between pages. Two non-obvious things make it reliable:
-- `::view-transition-group(root)` has an explicit black `background-color`. Without it, the outgoing and incoming snapshots can both be briefly near-transparent at the same instant mid-crossfade, and the browser's default white canvas shows through for a frame.
-- A critical inline `<style>` sets the `html` background before anything else in `<head>`, so first paint is never dependent on an external stylesheet's fetch timing — important specifically for navigations that skip the transition (see below).
-- A `pagereveal`/`pageswap` guard skips the transition if a link is clicked again before the current page's own entrance transition has finished, since navigating away mid-flight can otherwise leave the browser compositing a half-finished snapshot into the next transition.
-
-### Caching & routing
-`vercel.json` sets `trailingSlash: true` to match how every internal link and Eleventy permalink is written (`/services/`, not `/services`) — a mismatch here previously forced every single navigation through a 308 redirect before the real page even started loading. CSS/JS/images get real `Cache-Control` headers (Vercel's unconfigured default is `max-age=0, must-revalidate`, which forces a revalidation round-trip for every render-blocking stylesheet on every page load).
-
-### 3D Carousel (Home)
-CSS `perspective` + `rotateY` per card with `translateZ(radius)`, evenly distributed and all playing simultaneously. Grayscale ↔ colour hover uses JS `getBoundingClientRect()` to detect the front-facing card, since CSS `pointer-events` is unreliable in 3D space. `IntersectionObserver` pauses/resumes video playback as the hero scrolls off/on screen.
-
-### Video Detail Pages (`/work/<slug>/`)
-Eleventy pagination (`size: 1`, `alias: video`) over `clientVideos.json` generates one page per film from a single template. `eleventyComputed` derives `title`/`description`/`ogImage`/`ogImageAlt` per page — these pass through Nunjucks twice (once for the computed value, once in the layout), so any value containing user-authored text needs `| safe` to avoid double-escaping HTML entities.
-
-### Automotive Filmstrip
-Three columns, each duplicated (original + clone) for a seamless loop. Clone videos are filled via `captureStream()` rather than re-requesting the same `src`, avoiding double-decoding; because clones use `srcObject` instead of `src`, visibility-based play/pause checks must test `!v.src && !v.srcObject` — checking `src` alone silently skips every clone.
-
-### Page entrance animations
-Primary hero text never starts at `opacity: 0` from JS alone — critical content stays visible by default and only gets a subtle transform-based entrance, so a stalled/slow script can never leave a visitor looking at a blank page. Below-fold reveals use `ScrollTrigger` with independent `gsap.fromTo()` tweens per element, not a single shared stagger tween.
-
-### SEO
-Full Open Graph/Twitter meta, `ProfessionalService` + `WebSite` JSON-LD sitewide, `VideoObject`/`BreadcrumbList`/`Service`/`Person`/`FAQPage` schema where relevant. `sitemap.njk` generates `/sitemap.xml` dynamically from `clientVideos.json` plus the static pages (including Google's video-sitemap extension), so adding a film never requires manual sitemap upkeep.
-
-### Accessibility
-Interactive/small text uses `--primary-tint` rather than the raw `--primary`, which fails WCAG AA contrast on black at normal text sizes (large bold headings can still use the raw accent, since the contrast threshold relaxes at that size/weight).
+Ignored by git (see `.gitignore`): `_site/`, `node_modules/`, and the large raw-media folders (`Pics/`, `Vids/`, `raw-footage/`, `design_handoff_*`, logo source folders, root `*.mp4`). Those stay on the local machine only. **Back them up separately**; they aren't in GitHub.
 
 ---
 
-## Local Development
+## How a page is put together
+
+Every page is a `.njk` file in `src/` with front matter at the top. The layout `base.njk` reads that front matter and builds the full HTML.
+
+```njk
+---
+layout: layouts/base.njk
+title: "Automotive Filmmaking & Car Photography - Rafhin Visuals | Toronto & GTA"
+description: "One or two sentences for Google and link previews."
+pageKey: automotive          # highlights the matching nav link
+pageCSS: automotive.css      # loads src/styles/pages/automotive.css
+permalink: /automotive/
+preloadImage: /assets/images/posters/automotive/hero.jpg   # optional: speeds up the hero image
+ogImage: /assets/images/posters/automotive/hero.jpg        # optional: link-preview image
+ogImageAlt: "Describe the preview image"                   # optional
+pageScripts:                 # optional: loads src/scripts/pages/<name>
+  - automotive.js
+  - lightbox.js
+---
+```
+
+| Front matter | Required | Effect |
+|---|---|---|
+| `layout` | yes | Always `layouts/base.njk` (except `contactcard`, `robots`, `sitemap`, `llms`, which output raw files). |
+| `title` | yes | `<title>`, Open Graph and Twitter title. |
+| `description` | recommended | Meta description and link-preview text. Falls back to `site.description`. |
+| `permalink` | yes | The URL. Always end with `/` (the host enforces trailing slashes). |
+| `pageKey` | for nav pages | Matches a `key` in `nav.json` to mark the link active. |
+| `pageCSS` | if styled | One file from `src/styles/pages/`. |
+| `pageScripts` | optional | List of files from `src/scripts/pages/`, loaded with `defer` after GSAP. |
+| `preloadImage` | optional | `<link rel="preload">` for the largest above-the-fold image. |
+| `ogImage`, `ogImageAlt` | optional | Link-preview image (made absolute automatically). Falls back to `site.ogImage`. |
+| `robotsMeta` | optional | e.g. `"noindex, follow"` (used by the 404 page). |
+| `loaderVariant` | optional | Picks a loader design (`contact` has its own). |
+
+**What `base.njk` adds to every page, in order:**
+1. An inline `html{background:#050505}` so the first paint is never white.
+2. The view-transition guard script (see [Site-wide behaviour](#site-wide-behaviour)).
+3. Google Analytics, Vercel Speed Insights, and Speculation Rules (pages prerender when you hover a link).
+4. All SEO meta tags, Open Graph, Twitter Card, and the site-wide JSON-LD.
+5. Favicons, font preconnects, async Google Fonts.
+6. Stylesheets: base → components → the page's own, each with `?v=<build id>`.
+7. Body: loader → `#pageContent` (nav, `<main>`, footer) → the card menu outside `#pageContent`.
+8. Scripts: GSAP, ScrollTrigger, `nav-cards.js`, `loader.js`, then the page's own scripts.
+
+---
+
+## Pages
+
+All pages share the top bar, the card menu, the footer and the loader.
+
+### Home `/`
+`index.njk`, `home.css`, `home.js`
+1. **Hero:** a 3D rotating carousel of ten looping car clips (`assets/video/3D/1–10.mp4` with posters in `assets/images/posters/3D/`). The cards are greyscale, and the one facing front turns to colour on hover (desktop). It enters with a GSAP tilt, then floats. Playback pauses when the hero is off screen. Under it: a white-to-Bright-Burgundy stripe, *built with intent* / **DEFINED BY DETAIL**, and a scroll cue.
+2. **Brands:** "Clients / Featured by" logo grid (`assets/images/brands/`).
+3. **Mission statement.**
+4. **Featured work showcase:** horizontal accordion of hover-preview clips (`assets/video/Showcase/preview/`).
+5. **Client work rail:** vertical 9:16 accordion (`assets/video/Client Section/preview/`).
+6. **About the studio (story).**
+7. **Creations:** *our finest* **Creations** cards (some marked "coming soon").
+8. **Key expertise grid.**
+9. **Collaborate CTA.**
+
+Preview clips are local, pre-compressed MP4s (not Vimeo iframes), so hover is instant with no iframe flash.
+
+### Automotive `/automotive/`
+`automotive.njk`, `automotive.css`, `automotive.js` + `lightbox.js`
+Full-screen autoplay hero video (separate mobile file), a three-column filmstrip that scrolls forever (`assets/video/automotive/Film Strip/` and matching stills), *one approach.* **EVERY FORMAT.** with Video and Photography lists, a Bring a Trailer section, the film grid (from `clientVideos.json`), a masonry photo gallery (from `automotivePhotos.json`) with a lightbox, and a closing CTA.
+
+### Work `/work/`
+`work.njk`, `work.css`, `work-gsap.js` + `lightbox.js`
+The **non-automotive** portfolio. Outlined "WORK" watermark behind the hero, then a burgundy tab band (All, Events, Weddings, Café, Ads), each with its own panel, and a burgundy closing section. **The content is placeholder** until real event, wedding, café and ad work is added (see [Known gaps](#known-gaps)). Automotive films must not go here.
+
+### Film pages `/work/<slug>/`
+`video-detail.njk`, `video-detail.css`, `video-detail.js`
+One template generates a page per entry in `clientVideos.json` (Eleventy pagination, `size: 1`, `alias: video`). Each page has a Vimeo player with a loading spinner, `VideoObject` + `BreadcrumbList` JSON-LD, and a "More work" grid that picks a random set of other films on each load.
+
+### Services `/services/`
+`services.njk`, `services.css`, `accordion.js` + `services-gsap.js`
+Outlined "CRAFT" watermark and a gold stripe in the header. Four service cards: Film & Video, Photography & Composites, Short Form & UGC, Website Design & Build. Then a "how we work" accordion and a photo-backed collaborate CTA (`BTS-5.jpg`). `Service` + `OfferCatalog` JSON-LD. **No burgundy sections on this page.**
+
+### Web Design `/web-design/`
+`web-design.njk`, `web-design.css`, `web-design-gsap.js`
+1. **Hero:** "BUILD" watermark, *no stock photos.* / **NO TEMPLATES.**, a short line, "Start a project →" and "See the work". A burgundy fade at the bottom.
+2. **Marquee:** a burgundy strip of words that scrolls in a seamless loop (two identical copies; the track moves −50%).
+3. **Selected work (`#work`):** an expanding rail of the sites in `webProjects.json`, each with a tall desktop screenshot that scrolls, a summary, scope and "Visit site ↗".
+4. **Every site comes with THE FULL BUILD:** zigzag timeline on a burgundy section. The line fills and the dots light up as you scroll (white).
+5. **The way WE BUILD:** the same timeline on black.
+6. **CTA:** *let's build* **YOUR NEXT SITE.**, a burgundy section with a white button.
+
+JSON-LD: `Service`, plus an `ItemList` of the client websites.
+
+### About `/about/`
+`about.njk`, `about.css`, `about-gsap.js`
+Photo + bio intro, location section, CTA. `Person` JSON-LD.
+
+### Contact `/contact/`
+`contact.njk`, `contact.css`, `contact-form.js` + `contact-gsap.js`
+Name, email and message form sent to Formspree, plus direct email, phone and Instagram links and a privacy consent line. Uses its own loader variant.
+
+### Contact card `/contactcard/`
+`contactcard.njk` is a standalone page (no shared layout, its own inline styles) that works as a digital business card with a "save contact" button. `noindex`; not in the sitemap.
+
+### FAQ `/faq/`
+`faq.njk`, `faq.css`, `accordion.js`
+Fourteen questions, all from `faqs.json`. The same file feeds the `FAQPage` JSON-LD and `llms.txt`, so they never drift apart.
+
+### Privacy `/privacy/`, Terms `/terms/`, 404
+Plain-language legal pages (`legal.css`), linked from the footer. The 404 is `noindex, follow`.
+
+### Generated files
+- `/sitemap.xml`: static pages plus one entry per film (with Google's video-sitemap fields).
+- `/robots.txt`: allows everyone and names the AI crawlers explicitly (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Google-Extended, Applebot-Extended, Bingbot, CCBot).
+- `/llms.txt`: a plain summary for AI assistants: about, contact, services, websites built, films, FAQs.
+
+---
+
+## Data files
+
+Edit content here rather than in templates wherever possible.
+
+| File | Shape | Used by |
+|---|---|---|
+| `site.json` | `name`, `tagline`, `description`, `email`, `phone`, `url`, `logo`, `favicon32/192`, `appleTouchIcon`, `ogImage` (+ width/height), `twitterHandle`, `city`, `region`, `country`, `areaServed`, `geoLat/Lng`, `gaId` | Layout, meta tags, JSON-LD, llms.txt |
+| `nav.json` | `[{ label, href, key }]`: Home, Automotive, Services, Web Design, About, Contact | Top bar, footer |
+| `contact.json` | `email`, `instagram`, `instagramUrl`, `phone`, `phoneHref` | Contact page, llms.txt |
+| `social.json` | `[{ label, href, icon }]`, where icon is `instagram`, `tiktok` or `youtube` | Footer |
+| `clientVideos.json` | `[{ slug, title, category, vimeoId, aspectRatio, poster, description, durationSeconds, uploadDate }]`, 17 films (Automotive / Brand / Feature) | Film pages, video cards, sitemap, llms.txt |
+| `automotivePhotos.json` | `[{ src, alt, land }]`, where `land: true` means landscape | Automotive gallery + lightbox |
+| `webProjects.json` | `[{ name, place, trade, summary, short, url, domain, desktop, desktopH }]`. `desktop` is a tall full-page screenshot (WebP); `desktopH` is its pixel height. | Web Design rail, ItemList JSON-LD, llms.txt |
+| `faqs.json` | `[{ q, a, html? }]`. `a` is plain text (JSON-LD, llms.txt); optional `html` is the on-page version with links. | FAQ page, FAQPage JSON-LD, llms.txt |
+| `build.js` | Exports a new id each build | `?v=` on every CSS/JS URL |
+
+---
+
+## Design system
+
+### Colour palette (official, do not extend without approval)
+
+Defined in `src/styles/base/tokens.css`. Full rules: [`.claude/skills/rafhin-palette/SKILL.md`](.claude/skills/rafhin-palette/SKILL.md).
+
+| Token | Hex | Role |
+|---|---|---|
+| `--black` | `#050505` | Page background |
+| `--white` | `#f5f5f5` | Text (plus its transparencies for secondary text and hairlines) |
+| `--charcoal` | `#141414` | Surface |
+| `--burgundy-subtle` | `#211217` | Surface |
+| `--burgundy-dark` | `#30151E` | Surface, e.g. "the full build" section |
+| `--burgundy-rich` | `#401B28` | Surface, buttons, marquee, closing sections |
+| `--accent` | `#B3344E` | **Bright Burgundy**, the only accent: highlighted headings, labels, links, icons, open states, focus outlines |
+
+- **Surfaces vs accent:** the four burgundies are for backgrounds. Text-like things (labels, links, icons, outlines) use `--accent`, because the dark burgundies can't be read on black.
+- **Buttons:** `--burgundy-rich` fill with white text, darkening to `--burgundy-dark` on hover. On a burgundy section, the button is white with burgundy text.
+- **Where burgundy fields appear:** Web Design (hero fade, marquee, "the full build", CTA) and Work (tab band, closing section). Services, Home, Automotive and About stay black.
+- **Legacy names** (`--primary`, `--primary-tint`, `--accent-crimson`, `--burgundy`, `--burgundy-deep`) still exist as aliases onto this palette, so older CSS keeps working.
+- **The gold stripe** (`--gradient-gold-stripe`, `#b8960c → #d4af6a → #f0e8d0`) is a separate, older brand element: the short line above headings on Services, About, Work, Automotive and the home "Creations" heading. The home hero's stripe is white → `--accent` instead.
+- Card menu text is off-white `#F2EFE9`.
+
+### Typography
+- **Archivo** for everything sans: 900 weight, uppercase, tight tracking (about `-0.03em` to `-0.05em`) for big headings; 400/500 for body; 700/800 small caps-style labels with wide tracking (`.12em` to `.22em`).
+- **Italic serif** (`'IvyPresto Display', serif`) for the lowercase lead-in line above each big heading (*built with intent*, *no stock photos.*, *the way*). Any `<em>`/`<i>` also uses it.
+- **The signature heading pattern:** a lowercase italic line, then a heavy uppercase line. Example: *every site comes with* / **THE FULL BUILD**.
+- Text minimum is 11px; body copy 14–16px with generous line height.
+
+### Shape, depth and texture
+- `--radius: 12px` for cards; 14–18px for large panels; pills for buttons.
+- `--shadow-elevated` for raised elements (neutral black shadows, never coloured glows).
+- Outlined watermark words behind some heroes: **BUILD** (Web Design), **WORK** (Work), **CRAFT** (Services).
+
+### Motion rules
+- Animate only `transform` and `opacity` (plus GSAP `scaleY` fills). Never `transition: all`.
+- Smooth easing (`power3`, `expo.out`, `cubic-bezier(.22,1,.36,1)`), no bounce.
+- Main hero text is never hidden by default: it's visible without JS and only gets a short entrance (about 0.3s, staggered).
+- Below-the-fold reveals use ScrollTrigger with one tween per element.
+- `prefers-reduced-motion` is handled in the card menu, Home, Web Design and film pages. The other pages' GSAP entrances don't check it yet, so add that when touching them.
+
+---
+
+## Navigation (card menu)
+
+Files: `components/nav.njk` (top bar), `components/nav-cards.njk` (menu markup and card data), `styles/components/nav-cards.css`, `scripts/core/nav-cards.js`.
+
+**How it behaves:** the ☰ button is shown at every screen width. Tapping it shrinks the whole page (`#pageContent`) and slides it down into a small rounded "peek" at the bottom of the screen. Behind it, four cards rise in a stagger. Tap the peek, **Close**, or press **Escape** to bring the page back, exactly where you were.
+
+| Card | Background | Photo | Link |
+|---|---|---|---|
+| Automotive | `--charcoal` | `posters/automotive/hero.jpg` | `/automotive/` |
+| Services | `--burgundy-subtle` | `BTS-5.jpg` | `/services/` |
+| Web Design | `--burgundy-dark` | `web-design/lees-desktop.webp` | `/web-design/` |
+| About | `--burgundy-rich` | `about/about-me-300zx.jpg` | `/about/` |
+
+The top row of the menu has the logo (home), **Contact** and **Close**. The text is off-white `#F2EFE9`. Hover is understated: the card lifts slightly and its photo zooms a little. The accent colour is never used in the menu.
+
+- **Desktop:** four tall cards in a row, with titles rotated to read bottom-to-top.
+- **Phone (≤760px):** four horizontal rows (title and line on the left, photo on the right).
+
+**How it works, technically:**
+- The menu is a fixed layer **behind** `#pageContent` (z-index 0 vs 1). Opening uses GSAP to animate `#pageContent` with `y` + `scale` around a `transform-origin` set to the current scroll position.
+- `clip-path: inset(...)` crops the page to the screen you were on, so it shrinks into one card instead of showing the whole long page.
+- The fixed top bar is switched to `position: absolute` at the current scroll position while open, because a transformed parent breaks `position: fixed`.
+- `will-change: transform` is only set while the menu is moving. Leaving it on all the time would break the fixed top bar.
+- Scrolling is blocked with `wheel`/`touchmove` listeners, not `overflow: hidden`, because the body's `overflow-x: hidden` makes `overflow: hidden` on `<html>` jump the page to the top.
+- Cards animate with `fromTo` (never `from`), so reopening after a reverse doesn't leave them invisible.
+- The card photos load lazily, then are switched to eager about 1.5s after page load, so they're ready before the first open.
+
+---
+
+## Site-wide behaviour
+
+- **Loader** (`loader.njk`, `loader.js`, `loader.css`): a logo intro that plays once per browser session (and on a manual refresh). Later navigations use the view transition instead. If storage is blocked, it still hides. Without JS it never shows.
+- **Page transitions** (`view-transitions.css`): `@view-transition { navigation: auto }` with a blur crossfade (old page out in 0.45s, new page in over 0.9s). The transition group has a black background so the gap never flashes white. A small script in `base.njk` skips the outgoing transition if you click again before the current one finishes.
+- **Prerendering:** Speculation Rules prerender same-site links on hover/touch intent (`eagerness: moderate`), so clicks feel instant.
+- **Cache busting:** every CSS/JS URL has `?v=<build id>`, and those files are cached for a year. A deploy changes the id, so new HTML never pairs with an old stylesheet.
+- **Videos:** muted, `playsinline`, `preload="none"` until needed, and paused when off screen with `IntersectionObserver`.
+
+---
+
+## SEO and AI discovery
+
+- **Meta on every page:** title, description, canonical, robots, Open Graph (`en_CA`), Twitter Card, theme colour.
+- **Site-wide JSON-LD** (in `base.njk`): `ProfessionalService` (`#business`) with address, geo, `areaServed` (Toronto, GTA, Durham Region, Canada), founder (Rafhin Mir), contact point, services and `knowsAbout`; plus a `WebSite` entity.
+- **Per-page JSON-LD:** `VideoObject` + `BreadcrumbList` (films), `Service` + `OfferCatalog` (Services), `Service` + `ItemList` of client sites (Web Design), `Person` (About), `FAQPage` (FAQ).
+- **Single sources of truth:** FAQs, films and web projects are each defined once in `_data/` and reused for the page, the JSON-LD, the sitemap and `llms.txt`.
+- **AI assistants:** `robots.txt` explicitly allows the major AI crawlers, and `llms.txt` gives them a clean summary. JSON-LD and `.txt` outputs are piped through `| dump | safe` or `| safe` so nothing is HTML-escaped (`npm run check` enforces this).
+- **Off-site (manual, not in the repo):** Google Business Profile, plus sitemap submission in Google Search Console and Bing Webmaster Tools.
+
+---
+
+## Contact form, analytics and third parties
+
+| Service | Where | Notes |
+|---|---|---|
+| Formspree | `contact.njk` form `action="https://formspree.io/f/xaeelwez"` | Sent with `fetch` in `contact-form.js`, with inline errors and a success state. Submissions arrive by email. |
+| Google Analytics 4 | `site.json` → `gaId` (`G-VZPWGVQPHW`) | Loaded in `base.njk`. **Automated tests and screenshots should block** `google*`/`gtag` requests, or they create fake visits. |
+| Vercel Speed Insights | `/_vercel/speed-insights/script.js` | Only works on Vercel (404 locally; harmless). |
+| Google Fonts | `base.njk` | Archivo + Azeret Mono. |
+| Vimeo | Film pages | Embeds plus poster thumbnails from `i.vimeocdn.com`. |
+
+All of these are named in the Privacy Policy. If you add a service, update `privacy.njk`.
+
+---
+
+## Hosting and deployment
+
+- **Vercel**, connected to the GitHub repo `rafhin-mir/my-portfolio-site`. Pushing to `main` deploys to production. Other branches get preview URLs.
+- **Build settings:** build command `npm run build` (or `npx @11ty/eleventy`); output directory `_site` (also set in `vercel.json`). No environment variables are needed.
+- **Domain:** `www.rafhin.com` (canonical, as in `site.json → url`).
+- **`vercel.json`:**
+  - `trailingSlash: true`, matching every internal link (`/services/`), so no navigation pays for a redirect.
+  - Videos, `/styles/` and `/scripts/`: `max-age=31536000, immutable` (safe because of `?v=`).
+  - Images, icons, favicon: one day, plus a week of stale-while-revalidate.
+  - Videos also send `Accept-Ranges: bytes` so they can stream and seek.
+
+---
+
+## Common tasks
+
+### Add a film
+1. Upload to Vimeo. Note the id and the poster thumbnail URL.
+2. Add an entry to `src/_data/clientVideos.json` with a unique `slug`, `title`, `category`, `vimeoId`, `aspectRatio` (`"16 / 9"` or `"9 / 16"`), `poster`, `description`, `durationSeconds` and `uploadDate` (`YYYY-MM-DD`).
+3. That's it: `/work/<slug>/`, the sitemap and `llms.txt` update themselves. Link a card to it wherever it should appear.
+
+### Add a website to the Web Design page
+1. Take a full-page desktop screenshot of the client site at about 1440px wide, and save it as WebP in `src/assets/images/web-design/<name>-desktop.webp`. (On a Mac without `cwebp`, convert it through a browser canvas or any image tool.)
+2. Add an entry to `webProjects.json` with `name`, `place`, `trade`, `summary` (2 sentences: what it was, what you did), `short` (scope, e.g. "Redesign · Photography · SEO"), `url`, `domain`, `desktop` and `desktopH` (the image height in pixels).
+3. The card, the JSON-LD and `llms.txt` update automatically. Consider adding a FAQ mention too.
+
+### Add or edit an FAQ
+Edit `faqs.json`. Put plain text in `a`, and add `html` only if the on-page answer needs links.
+
+### Add a photo to the Automotive gallery
+Put the image in `assets/images/automotive/photography/main/` and add `{ "src", "alt", "land" }` to `automotivePhotos.json`. Write a real, descriptive `alt`.
+
+### Add a new page
+1. Create `src/<name>.njk` with the front matter from [How a page is put together](#how-a-page-is-put-together).
+2. Add `src/styles/pages/<name>.css` (and a script in `src/scripts/pages/` if needed).
+3. Add it to `nav.json` if it belongs in the top bar and footer. To add it to the card menu, edit the `cards` list at the top of `nav-cards.njk`.
+4. Add it to `sitemap.njk`, and to `llms.njk` if it describes a service.
+5. Follow the palette skill: palette colours for surfaces, `--accent` for highlights, nothing else.
+
+### Change contact details or socials
+`contact.json`, `site.json` (`email`/`phone` used in JSON-LD) and `social.json`. Keep them consistent.
+
+### Change colours
+Only through the tokens in `tokens.css`, and only within the approved palette. New colours need explicit approval (see the palette skill).
+
+---
+
+## Checks before you push
 
 ```bash
-npm install
-npm start          # serves at http://localhost:3000
+npm run check
 ```
 
-or, to run on a specific port:
+This deletes `_site/`, rebuilds, and fails if:
+- any JSON-LD block doesn't parse or contains HTML-escaped text (`&#39;`, `&quot;`, `&amp;`);
+- any internal `href`/`src` points at a file that wasn't built (broken links, missing images, scripts or styles);
+- `llms.txt` or `robots.txt` contain escaped entities.
 
-```bash
-npx @11ty/eleventy --serve --port 3010
-```
-
-Eleventy builds to `_site/` and rebuilds on file changes.
-
-**Production build:**
-```bash
-npm run build
-```
+**Then look at it,** on a laptop width and a phone width:
+- [ ] Open the card menu, close it, and open it again (from the top and halfway down a page).
+- [ ] Hero text appears quickly; no white flash between pages.
+- [ ] The Web Design marquee loops with no gap; the timelines fill as you scroll.
+- [ ] The contact form shows its success message (use a real test message sparingly).
 
 ---
 
-## Deployment
+## Rebuilding from scratch
 
-Connected to GitHub. Every push to `main` auto-deploys to production via Vercel.
+If the repo were lost but this README survived, rebuild in this order:
+
+1. **Scaffold:** `npm init -y`, set `"type": "module"`, `npm i @11ty/eleventy@3`. Create `eleventy.config.mjs` with input `src`, output `_site`, Nunjucks for HTML, passthrough copies for `src/assets`, `src/styles`, `src/scripts` and `src/favicon.ico`, and the two filters:
+   - `otherVideos(videos, slug)` returns every video except the current one.
+   - `absoluteUrl(url, base)` returns `url` if it starts with `http`, else `base + url`.
+2. **Tokens and base CSS:** recreate `tokens.css` from the [palette table](#colour-palette-official-do-not-extend-without-approval), plus a reset (black background, white Archivo 14px/1.5 text, `overflow-x: hidden` on body) and typography (italic serif for `em`, `text-wrap: pretty` on paragraphs).
+3. **Data:** recreate the `_data` files using the [shapes above](#data-files). The live site's `/llms.txt` lists every film, website and FAQ, so it's the fastest place to recover that content.
+4. **Layout:** build `base.njk` following [the order above](#how-a-page-is-put-together). Include the inline black background, the view-transition guard, GA, Speculation Rules, meta, JSON-LD, and the loader → `#pageContent` → card menu structure.
+5. **Components:** the top bar (logo left, links right, ☰ always visible); the card menu ([spec above](#navigation-card-menu)); the footer (logo, socials, nav links, Privacy/Terms, ©); the loader.
+6. **Pages:** build each page from its [section list](#pages), using the signature heading pattern (italic lowercase line + heavy uppercase line). Recover copy from the live site if needed.
+7. **Motion:** self-host GSAP 3.12.5 + ScrollTrigger, then write one script per page following the [motion rules](#motion-rules).
+8. **Generated files:** `sitemap.njk`, `robots.njk`, `llms.njk` (always with `| safe`).
+9. **Hosting:** add `vercel.json` ([settings above](#hosting-and-deployment)), connect the repo in Vercel, point `www.rafhin.com` at it, and reconnect Formspree and GA4.
+10. **Verify:** `npm run check`, then the manual checklist.
+
+Media (videos, photos, posters, logos) lives in `src/assets/` in the repo. Original raw footage and design files are only on the local machine, in the git-ignored folders.
 
 ---
 
-## Known Gaps
+## Gotchas worth knowing
 
-- **`/work/` placeholder imagery** — the Events, Weddings, and Café tabs on the work index still show generic placeholder images rather than real client photos.
-- **`/web-design/`** — a fourth service page (website design & build) is built but not yet linked from navigation or shipped to production.
+- **The italic serif isn't IvyPresto.** The font request asks Google Fonts for "IvyPresto Display", but Google doesn't host it, so every browser uses its default serif (Times/Georgia-style). The live look depends on that fallback. To use real IvyPresto, license it (it's a commercial font), add `@font-face` files in `src/assets/fonts/`, and remove it from the Google Fonts URL.
+- **`| safe` on computed values.** Film page titles and descriptions pass through Nunjucks twice (once in `eleventyComputed`, once in the layout), so text with apostrophes needs `| safe` to avoid `&#39;`.
+- **Trailing slashes.** Always link to `/page/` (with the slash). Vercel is set to trailing slashes, and a missing slash costs a redirect.
+- **`position: fixed` inside a transform.** Any `transform` or `will-change: transform` on `#pageContent` makes the fixed top bar scroll away. The menu only sets these while it's open.
+- **Automotive filmstrip clones.** The duplicated columns get their video through `captureStream()` (`srcObject`), not `src`, so play/pause checks must test `!v.src && !v.srcObject`.
+- **3D carousel hover.** It uses `getBoundingClientRect()` to find the front card, because `pointer-events` is unreliable in 3D space.
+- **GSAP `from()` after a reverse.** It animates from the hidden state to the hidden state. Use `fromTo()` for anything that reopens.
+- **Marquee loop.** It needs two identical copies, each wider than the widest screen (the phrase is repeated 10 times), with the track moving exactly −50%.
+- **Testing fires analytics.** Block `google*`, `gtag` and `_vercel` requests in Puppeteer, or test on localhost.
+- **Large images.** `ffmpeg` on the dev Mac has no WebP encoder. Use a canvas conversion or `sips` to resize first.
+
+---
+
+## Known gaps
+
+- **Work page content is placeholder.** The Events, Weddings, Café and Ads panels need real projects. The page isn't in `nav.json` (so it's not in the top bar or footer) until then. Consider `robotsMeta: "noindex, follow"` while it's placeholder.
+- **Web Design shows two sites** (Lee's Autoworks, Castillo Automotive). Add more as they launch.
+- **Per-page link-preview images** exist only for some pages. The rest fall back to `site.ogImage`.
+- **The italic font** is a browser fallback (see [Gotchas](#gotchas-worth-knowing)).
+- **Off-site SEO** (Google Business Profile, Search Console, Bing Webmaster) is set up by hand, outside this repo.
 
 ---
 
@@ -207,3 +508,4 @@ Connected to GitHub. Every push to `main` auto-deploys to production via Vercel.
 
 - **Email:** rafhin.visual@gmail.com
 - **Instagram:** [@_rafhin](https://www.instagram.com/_rafhin/)
+- **Site:** [www.rafhin.com/contact](https://www.rafhin.com/contact/)
