@@ -80,7 +80,7 @@ page.addEventListener('click', (e) => {
   closeMenu();
 }, true);
 // overflow:hidden on <html> resets scroll here (body has overflow-x:hidden), so block scroll input instead
-const blockScroll = (e) => { if (isOpen() && !e.target.closest('.cardnav')) e.preventDefault(); };
+const blockScroll = (e) => { if (isOpen()) e.preventDefault(); }; // the menu itself never scrolls
 addEventListener('wheel', blockScroll, { passive: false });
 addEventListener('touchmove', blockScroll, { passive: false });
 

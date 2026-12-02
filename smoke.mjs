@@ -45,6 +45,10 @@ for (const [size, mobile] of [[[390, 664], true], [[1440, 900], false]]) {
     await tapMenu(p); await wait(2000); // last card settles at ~1.6s
     let s = await state(p);
     expect(s.open && s.cards, `${tag}: menu round ${round} did not open with all cards visible`);
+    // scrolling over a card must not move the page behind it
+    const [cx, cy] = await p.$eval('.cardnav-card', (e) => { const b = e.getBoundingClientRect(); return [b.x + 20, b.y + 20]; });
+    await p.mouse.move(cx, cy); await p.mouse.wheel({ deltaY: 400 }); await wait(300);
+    expect((await state(p)).scrollY === 600, `${tag}: page scrolled behind the open menu`);
     await p.keyboard.press('Escape'); await wait(1300);
     s = await state(p);
     expect(!s.open && !s.pageTransform && !s.willChange, `${tag}: menu round ${round} did not close cleanly`);
