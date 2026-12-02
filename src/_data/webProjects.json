@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Lee's Autoworks",
+    "place": "Oshawa, Ontario",
+    "trade": "Auto repair",
+    "summary": "Oshawa's Porsche and European specialist was on a Wix template. I rebuilt it from scratch as a fast multi-page site and shot new photos of the shop and the crew.",
+    "short": "Redesign · Photography · Service request form · SEO",
+    "url": "https://www.leesautoworks.ca/",
+    "domain": "leesautoworks.ca",
+    "desktop": "/assets/images/web-design/lees-desktop.webp",
+    "desktopH": 6803
+  },
+  {
+    "name": "Castillo Automotive",
+    "place": "Toronto & the GTA",
+    "trade": "Mobile detailing",
+    "summary": "Johnnie details classics and exotics by hand, at the customer's home. I built a one-page site that walks through his leather, paint and ceramic work and ends in a quote request.",
+    "short": "One-page site · Photography · Process video · Quote form",
+    "url": "https://castilloauto.ca/",
+    "domain": "castilloauto.ca",
+    "desktop": "/assets/images/web-design/castillo-desktop.webp",
+    "desktopH": 9036
+  }
+]

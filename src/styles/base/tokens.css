@@ -12,5 +12,9 @@
   --accent-crimson-hover: #8c1a3d;
   --gradient-gold-stripe: linear-gradient(to right, #b8960c, #d4af6a, #f0e8d0);
 
+  /* Burgundy fields: the brand crimsons mixed into --black. */
+  --burgundy-deep: color-mix(in srgb, var(--accent-crimson) 9%, var(--black));
+  --burgundy:      color-mix(in srgb, var(--primary) 16%, var(--black));
+  --burgundy-rich: color-mix(in srgb, var(--accent-crimson) 42%, var(--black));
   --shadow-elevated: 0 4px 12px rgba(0,0,0,.6), 0 20px 60px rgba(0,0,0,.5);
 }

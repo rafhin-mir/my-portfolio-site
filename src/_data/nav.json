@@ -2,6 +2,7 @@
   { "label": "Home",       "href": "/",             "key": "home" },
   { "label": "Automotive", "href": "/automotive/", "key": "automotive" },
   { "label": "Services",   "href": "/services/",   "key": "services" },
+  { "label": "Web Design", "href": "/web-design/", "key": "web-design" },
   { "label": "About",      "href": "/about/",      "key": "about" },
   { "label": "Contact",    "href": "/contact/",    "key": "contact" }
 ]

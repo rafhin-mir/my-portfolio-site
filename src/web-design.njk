@@ -1,0 +1,159 @@
+---
+layout: layouts/base.njk
+title: "Website Design & Development - Rafhin Visuals | Toronto & GTA"
+description: "Custom website design and development for brands and creators, built by Rafhin Visuals in Toronto and the GTA. Hand-coded, mobile-first sites with the same precision as the video and photo work."
+pageKey: web-design
+pageCSS: web-design.css
+permalink: /web-design/
+pageScripts:
+  - web-design-gsap.js
+---
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site.url }}/" },
+    { "@type": "ListItem", "position": 2, "name": "Web Design", "item": "{{ site.url }}/web-design/" }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Website Design & Development",
+  "provider": { "@type": "ProfessionalService", "name": "Rafhin Visuals", "url": "{{ site.url }}" },
+  "areaServed": { "@type": "Country", "name": "Canada" },
+  "description": "Custom-designed and hand-coded websites for brands and creators, built to match the quality of their video and photo work."
+}
+</script>
+
+<div class="wds-grain"></div>
+
+<!-- ══════════════════════════════════ HERO -->
+<header class="wds-hero">
+  <div class="wds-hero-watermark" aria-hidden="true">BUILD</div>
+  <div class="wds-hero-inner">
+    <span class="wds-italic">built to move</span>
+    <h1 class="wds-bold">like the work does</h1>
+    <p class="wds-hero-body">Websites for local businesses, designed, photographed and hand-coded by one person.</p>
+    <div class="wds-hero-actions">
+      <a href="/contact/" class="wds-hero-btn">Start a project &rarr;</a>
+      <a href="#work" class="wds-hero-link">See the work</a>
+    </div>
+  </div>
+</header>
+
+<div class="wds-marquee" aria-hidden="true">
+  <div class="wds-marquee-track">
+    <span><b>Design</b> &middot; photography &middot; <b>development</b> &middot; speed &middot; <b>seo</b> &middot; design &middot; <b>photography</b> &middot; development &middot; <b>speed</b> &middot; seo &middot;</span>
+    <span><b>Design</b> &middot; photography &middot; <b>development</b> &middot; speed &middot; <b>seo</b> &middot; design &middot; <b>photography</b> &middot; development &middot; <b>speed</b> &middot; seo &middot;</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ SELECTED WORK -->
+<section class="wds-section wds-work" id="work">
+  <div class="wds-wrap">
+    <div class="wds-section-head">
+      <span class="wds-italic">live and</span>
+      <h2 class="wds-bold">built</h2>
+    </div>
+
+    <div class="wds-work-rail">
+      {%- for p in webProjects %}
+      <div class="wds-work-item{% if loop.first %} is-active{% endif %}" data-idx="{{ loop.index0 }}">
+        <div class="wds-work-shot"><img src="{{ p.desktop }}" alt="{{ p.name }} website" width="1200" height="{{ p.desktopH }}" loading="lazy" decoding="async"></div>
+        <div class="wds-work-scrim"></div>
+        <div class="wds-work-bar"><span class="wds-work-url">{{ p.domain }}</span></div>
+        <span class="wds-work-collapsed-label">{{ p.name }}</span>
+        <div class="wds-work-content">
+          <span class="wds-work-cat">{{ p.trade }} &middot; {{ p.place }}</span>
+          <span class="wds-work-name">{{ p.name }}</span>
+          <p class="wds-work-summary">{{ p.summary }}</p>
+          <span class="wds-work-scope">{{ p.short }}</span>
+          <a href="{{ p.url }}" class="wds-work-link" target="_blank" rel="noopener">Visit site &#8599;</a>
+        </div>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ CAPABILITIES -->
+<section class="wds-section wds-caps">
+  <div class="wds-wrap">
+    <div class="wds-section-head wds-center">
+      <span class="wds-italic">every site comes with</span>
+      <h2 class="wds-bold">the full build</h2>
+    </div>
+
+    <div class="wds-zigzag">
+      <div class="wds-zigzag-fill"></div>
+      <div class="wds-zz-step wds-side-l">
+        <span class="wds-zz-dot"></span>
+        <h3 class="wds-zz-title">Design</h3>
+        <p class="wds-zz-body">Made for your brand, not a theme.</p>
+      </div>
+      <div class="wds-zz-step wds-side-r">
+        <span class="wds-zz-dot"></span>
+        <h3 class="wds-zz-title">Photography</h3>
+        <p class="wds-zz-body">Your shop, your team, your work. No stock.</p>
+      </div>
+      <div class="wds-zz-step wds-side-l">
+        <span class="wds-zz-dot"></span>
+        <h3 class="wds-zz-title">Development</h3>
+        <p class="wds-zz-body">Hand-coded, fast on every phone.</p>
+      </div>
+      <div class="wds-zz-step wds-side-r">
+        <span class="wds-zz-dot"></span>
+        <h3 class="wds-zz-title">Found on Google</h3>
+        <p class="wds-zz-body">Search basics set up from day one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ PROCESS -->
+<section class="wds-section">
+  <div class="wds-wrap">
+    <div class="wds-section-head wds-center">
+      <span class="wds-italic">the way</span>
+      <h2 class="wds-bold">we build</h2>
+    </div>
+
+    <div class="wds-zigzag">
+      <div class="wds-zigzag-fill"></div>
+      <div class="wds-zz-step wds-side-l">
+        <span class="wds-zz-dot"></span>
+        <h3 class="wds-zz-title">Talk</h3>
+        <p class="wds-zz-body">What the site needs to do.</p>
+      </div>
+      <div class="wds-zz-step wds-side-r">
+        <span class="wds-zz-dot"></span>
+        <h3 class="wds-zz-title">Shoot</h3>
+        <p class="wds-zz-body">Photos of your shop, team and work.</p>
+      </div>
+      <div class="wds-zz-step wds-side-l">
+        <span class="wds-zz-dot"></span>
+        <h3 class="wds-zz-title">Design &amp; Build</h3>
+        <p class="wds-zz-body">You review it. Nothing ships without your sign-off.</p>
+      </div>
+      <div class="wds-zz-step wds-side-r">
+        <span class="wds-zz-dot"></span>
+        <h3 class="wds-zz-title">Launch</h3>
+        <p class="wds-zz-body">Live on your domain. I'm still here after.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ CTA -->
+<section class="wds-cta">
+  <div class="wds-cta-content">
+    <span class="wds-cta-heading-italic">let's build</span>
+    <span class="wds-cta-heading-bold">your next site.</span>
+    <a href="/contact/" class="wds-cta-btn">Get In Touch &nbsp;&rarr;</a>
+  </div>
+</section>
