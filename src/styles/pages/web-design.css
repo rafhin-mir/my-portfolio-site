@@ -72,8 +72,8 @@
   overflow: hidden; white-space: nowrap; padding: 16px 0;
   background: var(--burgundy-rich);
 }
-.wds-marquee-track { display: inline-block; animation: wdsScroll 26s linear infinite; }
-.wds-marquee span { font-family: 'IvyPresto Display', serif; font-style: italic; font-size: 20px; letter-spacing: -.01em; color: var(--white); padding: 0 28px; }
+.wds-marquee-track { display: flex; width: max-content; animation: wdsScroll 140s linear infinite; will-change: transform; }
+.wds-marquee span { flex-shrink: 0; padding-right: .35em; font-family: 'IvyPresto Display', serif; font-style: italic; font-size: 20px; letter-spacing: -.01em; color: var(--white); }
 .wds-marquee span b { font-style: normal; font-weight: 900; text-transform: uppercase; font-family: 'Archivo', sans-serif; letter-spacing: -.01em; color: var(--white); font-size: 19px; }
 @keyframes wdsScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .wds-marquee-track { animation: none; } }

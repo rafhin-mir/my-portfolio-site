@@ -1,7 +1,21 @@
 /* ── header ── */
 .services-header {
-  padding: 160px 40px 80px;
+  position: relative;
+  overflow: hidden;
+  padding: 160px 40px 110px;
   text-align: center;
+}
+.services-header > :not(.services-watermark) { position: relative; z-index: 1; }
+.services-watermark {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 0;
+  font-family: 'Archivo', sans-serif; font-weight: 900; font-size: min(30vw, 420px);
+  letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1px rgba(245,245,245,.06);
+  line-height: 1; pointer-events: none; user-select: none; white-space: nowrap;
+}
+.services-stripe {
+  width: 48px; height: 2px; border-radius: 9999px;
+  background: var(--gradient-gold-stripe);
+  margin: 0 auto 20px;
 }
 .services-eyebrow {
   font-size: 11px;
@@ -67,15 +81,6 @@
     position: sticky;
     top: 120px;
   }
-  .svcgrid-eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .22em;
-    text-transform: uppercase;
-    color: var(--white);
-    display: block;
-    margin: 0 0 12px;
-  }
   .svcgrid-italic {
     font-family: 'IvyPresto Display', serif;
     font-style: italic;
@@ -126,15 +131,6 @@
 }
 .svc-card:hover::before {
   background: rgba(204,34,85,.4);
-}
-.svc-num {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--white);
-  margin: 0 0 20px;
-  display: block;
 }
 .svc-icon {
   width: 36px;
@@ -212,15 +208,6 @@
 .how-sticky {
   position: sticky;
   top: 120px;
-}
-.how-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: var(--white);
-  display: block;
-  margin: 0 0 12px;
 }
 .how-italic {
   font-family: 'IvyPresto Display', serif;
@@ -364,15 +351,6 @@ details .acc-body { display: block !important; }
   z-index: 1;
 }
 .collab-content { position: relative; z-index: 2; }
-.collab-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: var(--white);
-  display: block;
-  margin: 0 0 18px;
-}
 .collab-heading-italic {
   font-family: 'IvyPresto Display', serif;
   font-style: italic;
@@ -391,6 +369,7 @@ details .acc-body { display: block !important; }
   text-transform: uppercase;
   display: block;
   margin: 0 0 44px;
+  text-wrap: balance;
 }
 .collab-btn--crimson {
   display: inline-flex;

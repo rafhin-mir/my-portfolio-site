@@ -2,8 +2,9 @@
   gsap.registerPlugin(ScrollTrigger);
 
   function init() {
-    var tl = gsap.timeline({ delay: 1.0 });
-    tl.from('.wds-hero-inner > *', { opacity: 0, y: 14, duration: 0.34, stagger: 0.08, ease: 'power3.out' });
+    // Same entrance timing as the Services header.
+    var tl = gsap.timeline({ delay: 0.1 });
+    tl.from('.wds-hero-inner > *', { opacity: 0, y: 14, duration: 0.3, stagger: 0.07, ease: 'power3.out' });
 
     gsap.from('.wds-work-item', {
       scrollTrigger: { trigger: '.wds-work-rail', start: 'top 85%' },

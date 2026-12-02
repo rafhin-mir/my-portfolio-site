@@ -36,6 +36,11 @@ for (const file of htmlFiles(SITE)) {
   }
 }
 
+for (const file of ['llms.txt', 'robots.txt', 'sitemap.xml']) {
+  const esc = readFileSync(join(SITE, file), 'utf8').match(/&#\d+;|&quot;|&amp;(?!amp;)(?![a-z]+;)/);
+  if (file !== 'sitemap.xml' && esc) errors.push(`${file}: contains HTML-escaped text "${esc[0]}"`);
+}
+
 if (errors.length) {
   console.error([...new Set(errors)].join('\n'));
   process.exit(1);

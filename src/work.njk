@@ -24,6 +24,7 @@ pageScripts:
 <!-- ══════════════════════════════════ HERO -->
 <section class="work-hero">
   <div class="work-hero-bg"></div>
+  <div class="work-hero-watermark" aria-hidden="true">WORK</div>
   <div class="work-hero-content">
     <p class="work-eyebrow">work</p>
     <div class="work-stripe"></div>
@@ -43,27 +44,22 @@ pageScripts:
 <!-- ══════════════════════════════════ CATEGORY INDEX -->
 <nav class="work-index" id="workIndex" aria-label="Portfolio categories">
   <a href="#panel" class="work-tab is-active" data-tab="all">
-    <span class="work-tab-num">00</span>
     <span class="work-tab-label">All</span>
     <span class="work-tab-bar"></span>
   </a>
   <a href="#panel" class="work-tab" data-tab="events">
-    <span class="work-tab-num">01</span>
     <span class="work-tab-label">Events</span>
     <span class="work-tab-bar"></span>
   </a>
   <a href="#panel" class="work-tab" data-tab="weddings">
-    <span class="work-tab-num">02</span>
     <span class="work-tab-label">Weddings</span>
     <span class="work-tab-bar"></span>
   </a>
   <a href="#panel" class="work-tab" data-tab="cafe">
-    <span class="work-tab-num">03</span>
     <span class="work-tab-label">Café</span>
     <span class="work-tab-bar"></span>
   </a>
   <a href="#panel" class="work-tab" data-tab="ads">
-    <span class="work-tab-num">04</span>
     <span class="work-tab-label">Ads</span>
     <span class="work-tab-bar"></span>
   </a>
@@ -75,7 +71,6 @@ pageScripts:
   <section class="work-panel is-active" data-panel="all">
     <div class="work-panel-header">
       <div class="work-panel-heading">
-        <p class="work-eyebrow">selected <span>· 00</span></p>
         <p class="work-italic">a quick look</p>
         <h2 class="work-panel-title">Best Work</h2>
       </div>
@@ -137,7 +132,6 @@ pageScripts:
   <section class="work-panel" data-panel="events" id="events">
     <div class="work-panel-header">
       <div class="work-panel-heading">
-        <p class="work-eyebrow">coverage <span>· 01</span></p>
         <p class="work-italic">the room</p>
         <h2 class="work-panel-title work-panel-title--sm" style="font-size:clamp(46px,7vw,100px)">Events</h2>
       </div>
@@ -195,7 +189,6 @@ pageScripts:
   <section class="work-panel" data-panel="weddings" id="weddings">
     <div class="work-panel-header">
       <div class="work-panel-heading">
-        <p class="work-eyebrow">the day <span>· 02</span></p>
         <p class="work-italic">once, properly</p>
         <h2 class="work-panel-title">Weddings</h2>
       </div>
@@ -263,7 +256,6 @@ pageScripts:
   <section class="work-panel work-panel--raised" data-panel="cafe" id="cafe">
     <div class="work-panel-header">
       <div class="work-panel-heading">
-        <p class="work-eyebrow">hospitality <span>· 03</span></p>
         <p class="work-italic">warm rooms</p>
         <h2 class="work-panel-title" style="font-size:clamp(38px,6vw,86px)">Café</h2>
       </div>
@@ -320,7 +312,6 @@ pageScripts:
   <section class="work-panel" data-panel="ads" id="ads">
     <div class="work-panel-header">
       <div class="work-panel-heading">
-        <p class="work-eyebrow">brand work <span>· 04</span></p>
         <p class="work-italic">the pitch</p>
         <h2 class="work-panel-title">Ads</h2>
       </div>
@@ -372,14 +363,11 @@ pageScripts:
 
 <!-- ══════════════════════════════════ CTA -->
 <div class="work-cta">
-  <div class="work-cta-bg"></div>
-  <div class="work-cta-glow"></div>
   <div class="work-cta-content">
-    <p class="work-eyebrow" style="text-align:center">start a project</p>
     <p class="work-italic">your story.</p>
     <h2 class="work-cta-title">Our Lens.</h2>
     <div class="work-cta-actions">
-      <a href="/contact/" class="work-btn-primary">Get In Touch &nbsp;→</a>
+      <a href="/contact/" class="work-cta-btn">Get In Touch &nbsp;→</a>
       <a href="/services/" class="btn-ghost">View All Services</a>
     </div>
   </div>

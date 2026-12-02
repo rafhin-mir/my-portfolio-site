@@ -135,9 +135,26 @@
         "latitude": {{ site.geoLat }},
         "longitude": {{ site.geoLng }}
       },
-      "areaServed": {
-        "@type": "Country",
-        "name": "{{ site.areaServed }}"
+      "areaServed": [
+        { "@type": "City", "name": "Toronto" },
+        { "@type": "AdministrativeArea", "name": "Greater Toronto Area" },
+        { "@type": "AdministrativeArea", "name": "Durham Region" },
+        { "@type": "Country", "name": "{{ site.areaServed }}" }
+      ],
+      "founder": {
+        "@type": "Person",
+        "name": "Rafhin Mir",
+        "jobTitle": "Filmmaker & Creative Director",
+        "url": "{{ site.url }}/about/"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "sales",
+        "email": "{{ site.email }}",
+        "telephone": "{{ site.phone }}",
+        "areaServed": "CA",
+        "availableLanguage": "English",
+        "url": "{{ site.url }}/contact/"
       },
       "priceRange": "$$",
       "sameAs": [
@@ -152,7 +169,17 @@
         "Creative Direction",
         "Short Form Content",
         "Commercial Production",
-        "Website Design & Development"
+        "Event Videography",
+        "Wedding Videography & Photography",
+        "Café & Restaurant Content",
+        "Bring a Trailer Listing Photography",
+        "Website Design & Development",
+        "Small Business Website Design"
+      ],
+      "knowsAbout": [
+        "Automotive filmmaking", "Car photography", "Brand films", "Event coverage",
+        "Wedding films", "Hospitality and café content", "Short-form video for Instagram Reels, TikTok and YouTube Shorts",
+        "Custom website design", "Hand-coded websites", "Local SEO"
       ]
     },
     {
@@ -161,7 +188,9 @@
       "@id": "{{ site.url }}/#website",
       "url": "{{ site.url }}",
       "name": "{{ site.name }}",
-      "description": "{{ site.tagline }}"
+      "description": "{{ site.tagline }}",
+      "publisher": { "@id": "{{ site.url }}/#business" },
+      "inLanguage": "en-CA"
     }
   ]
   </script>

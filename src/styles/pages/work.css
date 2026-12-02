@@ -72,6 +72,12 @@
     radial-gradient(ellipse 40% 40% at 18% 82%, rgba(102,0,51,.05) 0%, transparent 60%),
     radial-gradient(ellipse 35% 35% at 82% 70%, rgba(180,150,20,.03) 0%, transparent 60%);
 }
+.work-hero-watermark {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1;
+  font-family: 'Archivo', sans-serif; font-weight: 900; font-size: min(34vw, 460px);
+  letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1px rgba(245,245,245,.06);
+  line-height: 1; pointer-events: none; user-select: none; white-space: nowrap;
+}
 .work-hero-content {
   position: relative;
   z-index: 2;
@@ -115,46 +121,38 @@
 
 /* ── CATEGORY INDEX (tab bar) */
 .work-index {
-  padding: 40px;
+  padding: 0 40px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 1px;
-  background: rgba(245,245,245,.08);
-  border-bottom: 1px solid rgba(245,245,245,.08);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  background: var(--burgundy-rich);
 }
 .work-tab {
   position: relative;
-  background: var(--black);
-  padding: 26px 22px;
+  background: transparent;
+  padding: 24px 22px;
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  justify-content: center;
   text-decoration: none;
   cursor: pointer;
   transition: background .2s ease;
 }
-.work-tab:hover { background: #101010; }
-.work-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.work-tab-num {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .14em;
-  color: var(--primary-tint);
-  font-family: 'Archivo', sans-serif;
-}
+.work-tab:hover { background: rgba(255,255,255,.06); }
+.work-tab:focus-visible { outline: 2px solid var(--white); outline-offset: -2px; }
 .work-tab-label {
   font-size: 13px;
   font-weight: 900;
   letter-spacing: -.01em;
   text-transform: uppercase;
-  color: var(--white);
+  color: rgba(245,245,245,.75);
   font-family: 'Archivo', sans-serif;
+  transition: color .2s ease;
 }
+.work-tab:hover .work-tab-label, .work-tab.is-active .work-tab-label { color: var(--white); }
 .work-tab-bar {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: 2px;
-  background: var(--primary);
+  height: 3px;
+  background: var(--white);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform .25s cubic-bezier(.22,1,.36,1);
@@ -189,7 +187,7 @@
 .work-panel-standfirst {
   font-size: 13px;
   line-height: 1.8;
-  color: rgba(245,245,245,.55);
+  color: rgba(245,245,245,.75);
   max-width: 320px;
   text-wrap: pretty;
   margin: 0;
@@ -379,12 +377,18 @@ button.work-card { background: none; padding: 0; font: inherit; width: 100%; cur
   border-radius: 16px;
   background: #111;
   border: 1px solid rgba(245,245,245,.06);
+  position: relative;
+}
+/* burgundy accent: a straight line inset from the rounded corners */
+.work-text-panel::before {
+  content: ''; position: absolute; top: 0; left: 30px; right: 30px; height: 2px;
+  background: var(--accent-crimson-hover);
 }
 .work-text-panel .work-italic { font-size: clamp(24px, 2.6vw, 38px); margin-bottom: 16px; }
 .work-text-panel-body {
   font-size: 14px;
-  line-height: 1.85;
-  color: rgba(245,245,245,.55);
+  line-height: 1.8;
+  color: rgba(245,245,245,.8);
   margin: 0 0 26px;
   text-wrap: pretty;
 }
@@ -396,7 +400,7 @@ button.work-card { background: none; padding: 0; font: inherit; width: 100%; cur
 .work-text-panel-list p {
   font-size: 12px;
   font-weight: 600;
-  color: rgba(245,245,245,.5);
+  color: rgba(245,245,245,.75);
   margin: 0;
 }
 .work-text-panel-list span { color: var(--primary-tint); }
@@ -428,23 +432,19 @@ button.work-card { background: none; padding: 0; font: inherit; width: 100%; cur
   overflow: hidden;
   padding: 140px 40px 120px;
   text-align: center;
-}
-.work-cta-bg {
-  position: absolute;
-  inset: 0;
-  background-image: url('https://placehold.co/1800x1000/0d0d0d/1a1a1a?text=');
-  background-size: cover;
-  background-position: center;
-}
-.work-cta-glow {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 50% 55% at 50% 50%, rgba(102,0,51,.08) 0%, transparent 70%),
-    linear-gradient(to bottom, rgba(5,5,5,.85) 0%, rgba(5,5,5,.6) 50%, rgba(5,5,5,.9) 100%);
+  background: var(--burgundy-rich);
 }
 .work-cta-content { position: relative; z-index: 2; }
-.work-cta .work-eyebrow { color: rgba(245,245,245,.55); }
+.work-cta-btn {
+  display: inline-flex; align-items: center; gap: 8px; background: var(--white); color: var(--accent-crimson-hover);
+  font-family: 'Archivo', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  padding: 14px 28px; border-radius: 100px; text-decoration: none;
+  box-shadow: 0 14px 34px -12px rgba(0,0,0,.45);
+  transition: transform .2s cubic-bezier(.25,.46,.45,.94), background .2s ease, color .2s ease;
+}
+.work-cta-btn:hover { background: var(--black); color: var(--white); transform: translateY(-2px); }
+.work-cta-btn:active { transform: translateY(0); }
+.work-cta-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
 .work-cta .work-italic { font-size: clamp(32px, 4vw, 60px); margin-bottom: 4px; }
 .work-cta-title {
   font-family: 'Archivo', sans-serif;
@@ -467,8 +467,10 @@ button.work-card { background: none; padding: 0; font: inherit; width: 100%; cur
 @media (max-width: 1024px) {
   .work-hero { min-height: 90vh; padding: 100px 24px 40px; }
   .work-scroll-hint { right: 24px; }
-  .work-index { padding: 0; }
-  .work-tab { padding: 20px 18px; }
+  .work-index { padding: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .work-hero-watermark { font-size: 40vw; }
+  .work-tab { padding: 18px 6px; }
+  .work-tab-label { font-size: 12px; }
   .work-panel { padding: 56px 24px 48px; }
   .work-panel-standfirst { max-width: none; }
   .work-card--wide { width: 100%; aspect-ratio: 16/10; min-height: 240px; }

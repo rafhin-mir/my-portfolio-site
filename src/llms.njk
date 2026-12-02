@@ -2,21 +2,39 @@
 permalink: /llms.txt
 eleventyExcludeFromCollections: true
 ---
-# {{ site.name }}
+# {{ site.name | safe }}
 
-> {{ site.description }}
+> {{ site.description | safe }}
+
+Rafhin Visuals is run by Rafhin Mir, a Toronto-based filmmaker, photographer and web designer working with brands and local businesses since 2021. One person shoots, edits and builds, so video, photography and websites come from the same hands.
+
+- Based in: Toronto, Ontario, Canada
+- Serves: the Greater Toronto Area, including Durham Region, with clients across Canada
+- Contact: {{ site.url | safe }}/contact/ · {{ contact.email | safe }} · {{ contact.phone | safe }}
+- Instagram: {{ contact.instagramUrl | safe }}
 
 ## Services
-- [Automotive](https://www.rafhin.com/automotive/): Automotive filmmaking and car photography - brand films, Bring a Trailer listing photography and video, editorial stills, trusted by Mercedes-Benz, McLaren, Honda, and RWB.
-- [Services](https://www.rafhin.com/services/): Full-service video production - brand films, event and wedding coverage, short-form content for Instagram/TikTok/YouTube Shorts, and website design and development.
-- [Web Design](https://www.rafhin.com/web-design/): Custom, hand-coded websites for local businesses, with photography shot for the site. Live examples: Lee's Autoworks (Oshawa) and Castillo Automotive (Toronto).
-- [FAQ](https://www.rafhin.com/faq/): Direct answers to common questions - services offered, service area, pricing, turnaround, and how to start a project.
+- [Automotive]({{ site.url | safe }}/automotive/): Automotive filmmaking and car photography: brand films, car features, Bring a Trailer listing photography and video, editorial stills. Work trusted by Mercedes-Benz, McLaren, Honda and RWB.
+- [Work]({{ site.url | safe }}/work/): Non-automotive film and photography: event coverage, wedding films and photography, café and restaurant content (interiors, menu and product stills, short films), and ad campaigns.
+- [Services]({{ site.url | safe }}/services/): Film and video, photography and composites, short-form content for Instagram Reels, TikTok and YouTube Shorts, and website design and build.
+- [Web Design]({{ site.url | safe }}/web-design/): Custom, hand-coded websites for local businesses, with photography of the business shot for the site. No templates, no page builders, no stock photos. Can replace Wix, Squarespace or template sites.
 
-## Work
-- [Portfolio](https://www.rafhin.com/work/): Selected video and photo work across automotive, events, weddings, and brand campaigns.
+## Websites built
+{%- for p in webProjects %}
+- [{{ p.name | safe }}]({{ p.url | safe }}): {{ p.trade | safe }}, {{ p.place | safe }}. {{ p.summary | safe }}
+{%- endfor %}
 
-## About
-- [About](https://www.rafhin.com/about/): Rafhin Mir, Toronto-based filmmaker and creative director, working with brands across the GTA and Canada since 2021.
-- [Contact](https://www.rafhin.com/contact/): Get in touch to start a project.
+## Films
+{%- for video in clientVideos %}
+- [{{ video.title | safe }}]({{ site.url | safe }}/work/{{ video.slug | safe }}/): {{ video.category | safe }}. {{ video.description | safe }}
+{%- endfor %}
 
-Based in Toronto, Ontario. Serves the Greater Toronto Area, with clients across Canada.
+## Common questions
+{%- for f in faqs %}
+- {{ f.q | safe }} {{ f.a | safe }}
+{%- endfor %}
+
+## Other pages
+- [About]({{ site.url | safe }}/about/): Rafhin Mir, Toronto-based filmmaker and creative director.
+- [FAQ]({{ site.url | safe }}/faq/): The questions above, with links.
+- [Contact]({{ site.url | safe }}/contact/): Start a project. Include what you need, timing and location.
