@@ -6,7 +6,8 @@
   "scripts": {
     "start": "npx @11ty/eleventy --serve --port 3000",
     "build": "npx @11ty/eleventy",
-    "check": "rm -rf _site && npx @11ty/eleventy --quiet && node check.mjs"
+    "check": "rm -rf _site && npx @11ty/eleventy --quiet && node check.mjs",
+    "smoke": "node smoke.mjs"
   },
   "repository": {
     "type": "git",

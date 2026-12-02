@@ -27,6 +27,7 @@ npm start            # http://localhost:3000, rebuilds on every save
 | `npx @11ty/eleventy --serve --port 3010` | Same, on another port. It listens on your network too, so a phone on the same Wi‑Fi can open `http://<your-mac-ip>:3010`. |
 | `npm run build` | Production build into `_site/`. |
 | `npm run check` | Clean build plus the safety check (see [Checks](#checks-before-you-push)). **Run this before every push.** |
+| `npm run smoke` | Browser test of the card menu and dock at phone and desktop sizes. Needs the dev server running (`npm run smoke -- http://localhost:3010` for another port). |
 
 Requirements: Node.js 18 or newer (developed on Node 25). Eleventy is the only runtime dependency; Puppeteer is a dev dependency used for screenshots.
 
@@ -100,8 +101,8 @@ portfolio-site/
 │   ├── _includes/
 │   │   ├── layouts/base.njk      # The one HTML shell every page uses
 │   │   ├── components/
-│   │   │   ├── nav.njk           # Fixed top bar: logo, links, menu button
-│   │   │   ├── nav-cards.njk     # The card menu (sits behind the page)
+│   │   │   ├── nav.njk           # Top bar: just the logo, centred; scrolls away with the page
+│   │   │   ├── nav-cards.njk     # The card menu (sits behind the page) + the dock that opens it
 │   │   │   ├── footer.njk        # Logo, socials, nav links, legal links
 │   │   │   └── loader.njk        # Logo intro overlay (variant per page)
 │   │   └── icons/                # Inline SVG icons (instagram, tiktok, youtube)
@@ -142,7 +143,8 @@ portfolio-site/
 ├── eleventy.config.mjs           # Passthrough copies + two filters (otherVideos, absoluteUrl)
 ├── vercel.json                   # Trailing slashes + cache headers
 ├── check.mjs                     # Post-build safety check (npm run check)
-├── serve.mjs, screenshot.mjs     # Helpers: dev server on :3000, Puppeteer screenshots
+├── smoke.mjs                     # Browser test of the menu and dock (npm run smoke)
+├── screenshot.mjs                # Full-page Puppeteer screenshot → temporary screenshots/ (blocks analytics)
 ├── CLAUDE.md                     # Instructions for AI coding assistants working on this repo
 └── .claude/skills/rafhin-palette # The official colour palette rules
 ```
@@ -217,11 +219,11 @@ All pages share the top bar, the card menu, the footer and the loader.
 Preview clips are local, pre-compressed MP4s (not Vimeo iframes), so hover is instant with no iframe flash.
 
 ### Automotive `/automotive/`
-`automotive.njk`, `automotive.css`, `automotive.js` + `lightbox.js`
+`automotive.njk`, `automotive.css`, `video-cards.js` + `automotive.js` + `lightbox.js`
 Full-screen autoplay hero video (separate mobile file), a three-column filmstrip that scrolls forever (`assets/video/automotive/Film Strip/` and matching stills), *one approach.* **EVERY FORMAT.** with Video and Photography lists, a Bring a Trailer section, the film grid (from `clientVideos.json`), a masonry photo gallery (from `automotivePhotos.json`) with a lightbox, and a closing CTA.
 
 ### Work `/work/`
-`work.njk`, `work.css`, `work-gsap.js` + `lightbox.js`
+`work.njk`, `work.css`, `video-cards.js` + `work-gsap.js` + `lightbox.js`
 The **non-automotive** portfolio. Outlined "WORK" watermark behind the hero, then a burgundy tab band (All, Events, Weddings, Café, Ads), each with its own panel, and a burgundy closing section. **The content is placeholder** until real event, wedding, café and ad work is added (see [Known gaps](#known-gaps)). Automotive films must not go here.
 
 ### Film pages `/work/<slug>/`
@@ -275,7 +277,7 @@ Edit content here rather than in templates wherever possible.
 | File | Shape | Used by |
 |---|---|---|
 | `site.json` | `name`, `tagline`, `description`, `email`, `phone`, `url`, `logo`, `favicon32/192`, `appleTouchIcon`, `ogImage` (+ width/height), `twitterHandle`, `city`, `region`, `country`, `areaServed`, `geoLat/Lng`, `gaId` | Layout, meta tags, JSON-LD, llms.txt |
-| `nav.json` | `[{ label, href, key }]`: Home, Automotive, Services, Web Design, About, Contact | Top bar, footer |
+| `nav.json` | `[{ label, href, key }]`: Home, Automotive, Services, Web Design, About, Contact | Footer links (the top bar is fixed in `nav.njk`) |
 | `contact.json` | `email`, `instagram`, `instagramUrl`, `phone`, `phoneHref` | Contact page, llms.txt |
 | `social.json` | `[{ label, href, icon }]`, where icon is `instagram`, `tiktok` or `youtube` | Footer |
 | `clientVideos.json` | `[{ slug, title, category, vimeoId, aspectRatio, poster, description, durationSeconds, uploadDate }]`, 17 films (Automotive / Brand / Feature) | Film pages, video cards, sitemap, llms.txt |
@@ -333,7 +335,12 @@ Defined in `src/styles/base/tokens.css`. Full rules: [`.claude/skills/rafhin-pal
 
 Files: `components/nav.njk` (top bar), `components/nav-cards.njk` (menu markup and card data), `styles/components/nav-cards.css`, `scripts/core/nav-cards.js`.
 
-**How it behaves:** the ☰ button is shown at every screen width. Tapping it shrinks the whole page (`#pageContent`) and slides it down into a small rounded "peek" at the bottom of the screen. Behind it, four cards rise in a stagger. Tap the peek, **Close**, or press **Escape** to bring the page back, exactly where you were.
+**The header, modelled on the reference site:**
+- **Desktop and laptop (over 1024px):** the top bar is just the **RAFHIN** logo, centred. It is not fixed: it scrolls away with the page, since the dock already carries the logo. The pages are reached through the **dock**, a floating white bar fixed at the bottom centre (380px wide, 16px corners; the same bar is used on phones). It holds a menu icon (opens the card menu), the black RAFHIN logo (home) and a Rich burgundy **Start a project** button (to Contact). It rises into place shortly after the page loads, and hides while the menu is open. **On the home page** it starts hidden and slides up once the "Clients / Featured by" section (marked `data-dock-reveal`) reaches 85% of the screen height; it tucks away again if you scroll back to the hero. The hiding is pure CSS (`body:has([data-dock-reveal]) .cardnav-dock:not(.is-shown)`), so it never flashes; an `IntersectionObserver` adds `is-shown`. To get the same on another page, just add `data-dock-reveal` to a section. White is used so it stands out against the black site.
+- **Phone and tablet (1024px and under):** the same centred logo, which also scrolls away. The same white dock sits at the bottom centre, sized to the screen (up to 340px wide), as in the reference app site. There is no ☰ anywhere.
+- The footer has extra bottom padding (112px desktop, 100px phone) so the dock never covers its last line.
+
+**How it behaves:** tapping the dock's menu icon shrinks the whole page (`#pageContent`) and slides it down into a small rounded "peek" at the bottom of the screen. Behind it, the top row fades in and four cards rise with a slight settle, while their photos ease out of a gentle zoom. Tap the peek, **Close**, or press **Escape** to bring the page back, exactly where you were. Closing plays the same motion in reverse, a little faster.
 
 | Card | Background | Photo | Link |
 |---|---|---|---|
@@ -350,11 +357,13 @@ The top row of the menu has the logo (home), **Contact** and **Close**. The text
 **How it works, technically:**
 - The menu is a fixed layer **behind** `#pageContent` (z-index 0 vs 1). Opening uses GSAP to animate `#pageContent` with `y` + `scale` around a `transform-origin` set to the current scroll position.
 - `clip-path: inset(...)` crops the page to the screen you were on, so it shrinks into one card instead of showing the whole long page.
-- The fixed top bar is switched to `position: absolute` at the current scroll position while open, because a transformed parent breaks `position: fixed`.
-- `will-change: transform` is only set while the menu is moving. Leaving it on all the time would break the fixed top bar.
+- `will-change: transform` is set by the timeline itself and cleared when the menu closes. Setting it any earlier (e.g. on `pointerdown`) is a trap: a cancelled tap would leave it on, and every `position: fixed` element inside the page (the photo lightbox, Web Design's overlay) would then stick to the top of the document instead of the screen.
 - Scrolling is blocked with `wheel`/`touchmove` listeners, not `overflow: hidden`, because the body's `overflow-x: hidden` makes `overflow: hidden` on `<html>` jump the page to the top.
 - Cards animate with `fromTo` (never `from`), so reopening after a reverse doesn't leave them invisible.
 - The card photos load lazily, then are switched to eager about 1.5s after page load, so they're ready before the first open.
+- **Smoothness:** any playing videos on the page pause while the menu is open and resume on close. The page moves with `expo.inOut` over 1.05s; cards and photos use `expo.out`.
+- **Triggers:** any element with `data-cardnav-toggle` opens the menu (today just the dock's menu icon). Focus returns to whichever one opened it.
+- The card hover zoom uses the CSS `scale` property, not `transform`, so it doesn't fight GSAP's transform on the same image.
 
 ---
 
@@ -402,6 +411,7 @@ All of these are named in the Privacy Policy. If you add a service, update `priv
   - `trailingSlash: true`, matching every internal link (`/services/`), so no navigation pays for a redirect.
   - Videos, `/styles/` and `/scripts/`: `max-age=31536000, immutable` (safe because of `?v=`).
   - Images, icons, favicon: one day, plus a week of stale-while-revalidate.
+  - Every response: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN` (no one can frame the site; embedding Vimeo is unaffected) and a `Permissions-Policy` that turns off camera, microphone and location.
   - Videos also send `Accept-Ranges: bytes` so they can stream and seek.
 
 ---
@@ -427,7 +437,7 @@ Put the image in `assets/images/automotive/photography/main/` and add `{ "src", 
 ### Add a new page
 1. Create `src/<name>.njk` with the front matter from [How a page is put together](#how-a-page-is-put-together).
 2. Add `src/styles/pages/<name>.css` (and a script in `src/scripts/pages/` if needed).
-3. Add it to `nav.json` if it belongs in the top bar and footer. To add it to the card menu, edit the `cards` list at the top of `nav-cards.njk`.
+3. Add it to `nav.json` if it belongs in the footer. To add it to the card menu (the main way into pages), edit the `cards` list at the top of `nav-cards.njk`.
 4. Add it to `sitemap.njk`, and to `llms.njk` if it describes a service.
 5. Follow the palette skill: palette colours for surfaces, `--accent` for highlights, nothing else.
 
@@ -447,8 +457,16 @@ npm run check
 
 This deletes `_site/`, rebuilds, and fails if:
 - any JSON-LD block doesn't parse or contains HTML-escaped text (`&#39;`, `&quot;`, `&amp;`);
-- any internal `href`/`src` points at a file that wasn't built (broken links, missing images, scripts or styles);
+- any internal `href`/`src`/`data-src`/`poster` points at a file that wasn't built (broken links, missing images, video posters, scripts or styles);
 - `llms.txt` or `robots.txt` contain escaped entities.
+
+Then, with the dev server running:
+
+```bash
+npm run smoke
+```
+
+This opens and closes the card menu twice at 390px and 1440px from halfway down a page (checking the cards appear, the page restores and the scroll position is kept), checks a cancelled tap leaves nothing behind, and checks the home dock hides at the hero and appears at "Clients / Featured by". It fails loudly on any script error.
 
 **Then look at it,** on a laptop width and a phone width:
 - [ ] Open the card menu, close it, and open it again (from the top and halfway down a page).
@@ -468,7 +486,7 @@ If the repo were lost but this README survived, rebuild in this order:
 2. **Tokens and base CSS:** recreate `tokens.css` from the [palette table](#colour-palette-official-do-not-extend-without-approval), plus a reset (black background, white Archivo 14px/1.5 text, `overflow-x: hidden` on body) and typography (italic serif for `em`, `text-wrap: pretty` on paragraphs).
 3. **Data:** recreate the `_data` files using the [shapes above](#data-files). The live site's `/llms.txt` lists every film, website and FAQ, so it's the fastest place to recover that content.
 4. **Layout:** build `base.njk` following [the order above](#how-a-page-is-put-together). Include the inline black background, the view-transition guard, GA, Speculation Rules, meta, JSON-LD, and the loader → `#pageContent` → card menu structure.
-5. **Components:** the top bar (logo left, links right, ☰ always visible); the card menu ([spec above](#navigation-card-menu)); the footer (logo, socials, nav links, Privacy/Terms, ©); the loader.
+5. **Components:** the top bar (just the centred logo, `position: absolute`, scrolls away), the dock (every width); the card menu ([spec above](#navigation-card-menu)); the footer (logo, socials, nav links, Privacy/Terms, ©); the loader.
 6. **Pages:** build each page from its [section list](#pages), using the signature heading pattern (italic lowercase line + heavy uppercase line). Recover copy from the live site if needed.
 7. **Motion:** self-host GSAP 3.12.5 + ScrollTrigger, then write one script per page following the [motion rules](#motion-rules).
 8. **Generated files:** `sitemap.njk`, `robots.njk`, `llms.njk` (always with `| safe`).
@@ -484,12 +502,15 @@ Media (videos, photos, posters, logos) lives in `src/assets/` in the repo. Origi
 - **The italic serif isn't IvyPresto.** The font request asks Google Fonts for "IvyPresto Display", but Google doesn't host it, so every browser uses its default serif (Times/Georgia-style). The live look depends on that fallback. To use real IvyPresto, license it (it's a commercial font), add `@font-face` files in `src/assets/fonts/`, and remove it from the Google Fonts URL.
 - **`| safe` on computed values.** Film page titles and descriptions pass through Nunjucks twice (once in `eleventyComputed`, once in the layout), so text with apostrophes needs `| safe` to avoid `&#39;`.
 - **Trailing slashes.** Always link to `/page/` (with the slash). Vercel is set to trailing slashes, and a missing slash costs a redirect.
-- **`position: fixed` inside a transform.** Any `transform` or `will-change: transform` on `#pageContent` makes the fixed top bar scroll away. The menu only sets these while it's open.
+- **`position: fixed` inside a transform.** Anything fixed inside `#pageContent` breaks while it's transformed (the menu sets `transform` and `will-change` only while open). That's why the dock and the menu live outside `#pageContent`.
 - **Automotive filmstrip clones.** The duplicated columns get their video through `captureStream()` (`srcObject`), not `src`, so play/pause checks must test `!v.src && !v.srcObject`.
 - **3D carousel hover.** It uses `getBoundingClientRect()` to find the front card, because `pointer-events` is unreliable in 3D space.
 - **GSAP `from()` after a reverse.** It animates from the hidden state to the hidden state. Use `fromTo()` for anything that reopens.
 - **Marquee loop.** It needs two identical copies, each wider than the widest screen (the phrase is repeated 10 times), with the track moving exactly −50%.
-- **Testing fires analytics.** Block `google*`, `gtag` and `_vercel` requests in Puppeteer, or test on localhost.
+- **Testing fires analytics.** Block `google*`, `gtag` and `_vercel` requests in Puppeteer (`screenshot.mjs` and `smoke.mjs` already do).
+- **Shared video helpers.** Hover-preview cards (Automotive + Work) and the "play once data arrives" retry (`playWhenReady`) live in `src/scripts/pages/video-cards.js`. List it *before* the page's own script in `pageScripts`.
+- **Frame-rate independence.** Per-frame animation loops (the 3D carousel, the phone clip rail) scale by real frame time, so 120Hz phones don't run them twice as fast. Keep that for any new loop.
+- **The Automotive hero video** (8.6 MB desktop, 3.6 MB phone) is already efficiently encoded at about 2.4 Mbps; re-encoding made it larger, so leave it unless the source is re-exported.
 - **Large images.** `ffmpeg` on the dev Mac has no WebP encoder. Use a canvas conversion or `sips` to resize first.
 
 ---

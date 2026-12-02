@@ -1,15 +1,6 @@
+{# Top bar: just the centred logo. Not fixed: it scrolls away, since the dock carries the logo. #}
 <nav class="site-nav">
   <a href="/" class="nav-logo">
     <img src="{{ site.logo }}" alt="{{ site.name }}">
   </a>
-  <ul class="nav-links">
-    {% for item in nav %}
-    <li>
-      <a href="{{ item.href }}" {% if pageKey == item.key %}class="active"{% endif %}>{{ item.label }}</a>
-    </li>
-    {% endfor %}
-  </ul>
-  <button class="nav-hamburger" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navOverlay">
-    <span></span><span></span><span></span>
-  </button>
 </nav>

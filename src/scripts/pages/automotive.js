@@ -179,50 +179,15 @@
     v.muted = true;
     v.setAttribute('muted', '');
 
-    // On a slow connection the first play() attempt can fire before any
-    // frames are buffered and silently fail — retry once real data is
-    // available instead of leaving the poster stuck indefinitely.
-    var tryPlay = function () {
-      if (!v.paused) return;
-      var p = v.play();
-      if (p !== undefined) p.catch(function () {});
-    };
-    tryPlay();
-    v.addEventListener('loadeddata', tryPlay);
-    v.addEventListener('canplay', tryPlay);
+    playWhenReady(v); // shared helper, video-cards.js
   }
-
-  function initVideoCards() {
-    var cards = Array.from(document.querySelectorAll('.auto-video-card'));
-    if (!cards.length) return;
-
-    cards.forEach(function (card) {
-      var v = card.querySelector('video.auto-card-bg');
-      if (!v) return;
-
-      card.addEventListener('pointerenter', function () {
-        if (v.getAttribute('preload') !== 'auto') {
-          v.setAttribute('preload', 'auto');
-          v.load();
-        }
-        v.play().then(function () {
-          card.classList.add('is-playing');
-        }).catch(function () {});
-      });
-      card.addEventListener('pointerleave', function () {
-        card.classList.remove('is-playing');
-        v.pause();
-        v.currentTime = 0;
-      });
-    });
-  }
+  // Hover previews live in video-cards.js (shared with Work).
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { init(); initHeroVideo(); initFilmstrip(); initVideoCards(); });
+    document.addEventListener('DOMContentLoaded', function () { init(); initHeroVideo(); initFilmstrip(); });
   } else {
     init();
     initHeroVideo();
     initFilmstrip();
-    initVideoCards();
   }
 })();

@@ -4,10 +4,68 @@ body { background: #0d0d0d; }
 #pageContent.is-shrunk { cursor: pointer; }
 #pageContent.is-shrunk > * { pointer-events: none; }
 
-/* the menu button shows at every width */
-.nav-hamburger { display: flex; margin-left: 24px; }
-.site-nav { gap: 0; }
-.nav-links { margin-left: auto; }
+/* Dock: the way into the card menu at every width. A white bar so it stands out on the black site. */
+.cardnav-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 270;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  width: 380px;
+  padding: 7px 7px 7px 10px;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow-elevated);
+  transform: translateX(-50%);
+  transition: opacity .5s ease, transform .7s cubic-bezier(.22, 1, .36, 1);
+}
+/* tucked away while the menu is open, and on a page with [data-dock-reveal] until the script marks it shown
+   (done in CSS so it's hidden from first paint, no flash) */
+html.cardnav-open .cardnav-dock { opacity: 0; transform: translate(-50%, 24px); pointer-events: none; }
+/* separate rule on purpose: browsers without :has() drop the whole rule, and must keep the one above */
+body:has([data-dock-reveal]) .cardnav-dock:not(.is-shown) { opacity: 0; transform: translate(-50%, 24px); pointer-events: none; }
+
+.cardnav-dock-menu {
+  width: 40px; height: 40px;
+  display: grid; place-content: center; gap: 5px;
+  border: 0; border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: background .25s ease;
+}
+.cardnav-dock-menu span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--black); transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.cardnav-dock-menu span:last-child { width: 12px; }
+.cardnav-dock-menu:hover { background: rgba(5,5,5,.06); }
+.cardnav-dock-menu:hover span:last-child { transform: scaleX(1.5); transform-origin: left; }
+
+.cardnav-dock-logo { justify-self: center; display: block; padding: 6px; }
+.cardnav-dock-logo img { height: 14px; width: auto; display: block; }
+
+.cardnav-dock-cta {
+  padding: 13px 18px;
+  border-radius: 10px;
+  background: var(--burgundy-rich);
+  color: var(--white);
+  font: 800 11px/1 'Archivo', sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .25s ease;
+}
+.cardnav-dock-cta:hover { background: var(--burgundy-dark); }
+.cardnav-dock-menu:active, .cardnav-dock-cta:active { transform: scale(.97); }
+.cardnav-dock-menu:focus-visible, .cardnav-dock-logo:focus-visible, .cardnav-dock-cta:focus-visible { outline: 2px solid var(--burgundy-rich); outline-offset: 2px; }
+
+/* phone: same bar, sized to the screen, like the reference */
+@media (max-width: 760px) {
+  .cardnav-dock { width: min(340px, calc(100% - 32px)); bottom: 18px; gap: 10px; padding: 6px 6px 6px 8px; border-radius: 14px; }
+  .cardnav-dock-cta { padding: 12px 14px; }
+  .cardnav-dock-logo img { height: 12px; }
+}
 
 .cardnav {
   position: fixed;
@@ -80,10 +138,11 @@ html.cardnav-open .cardnav { visibility: visible; }
   white-space: nowrap;
 }
 .cardnav-img { overflow: hidden; }
-.cardnav-img img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; transition: transform .8s cubic-bezier(.22, 1, .36, 1); }
+/* hover zoom uses the separate `scale` property so it doesn't fight GSAP's transform on the same image */
+.cardnav-img img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; transition: scale .8s cubic-bezier(.22, 1, .36, 1); }
 
 .cardnav-card:hover { transform: translateY(-8px); }
-.cardnav-card:hover .cardnav-img img { transform: scale(1.06); }
+.cardnav-card:hover .cardnav-img img { scale: 1.06; }
 .cardnav-card:active { transform: translateY(-2px); }
 .cardnav-card:focus-visible, .cardnav-text:focus-visible, .cardnav-home:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
 

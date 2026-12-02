@@ -28,7 +28,10 @@
       function clearActive() { try { sessionStorage.removeItem('vtActive'); } catch (e) {} }
 
       window.addEventListener('pagereveal', function (e) {
-        if (!e.viewTransition) return;
+        // A page left mid-transition never clears the flag, and the next page then arrives
+        // without a transition, so reset it here - otherwise every later navigation in the
+        // tab would skip its transition and hard-cut to black.
+        if (!e.viewTransition) { clearActive(); return; }
         markActive();
         e.viewTransition.finished.then(clearActive, clearActive);
       });

@@ -1,5 +1,5 @@
 .site-footer {
-  padding: 52px 40px 28px;
+  padding: 52px 40px 112px; /* bottom room for the dock */
   border-top: 1px solid rgba(245,245,245,.06);
 }
 .footer-top {
@@ -86,7 +86,7 @@
 .footer-legal a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
 @media (max-width: 768px) {
-  .site-footer { padding: 40px 24px 24px; }
+  .site-footer { padding: 40px 24px 100px; }
   .footer-top { flex-direction: column; gap: 32px; }
   .footer-nav-right { justify-content: flex-start; gap: 16px; }
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }

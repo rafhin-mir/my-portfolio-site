@@ -11,7 +11,6 @@
 
   --primary:        var(--burgundy-rich);  /* fills only: buttons, active surfaces */
   --primary-50:     rgba(179,52,78,.25);   /* focus ring: --accent at 25% */
-  --primary-hover:  var(--burgundy-dark);
   --primary-tint:   var(--accent);         /* accent text */
   --radius:     12px;
 

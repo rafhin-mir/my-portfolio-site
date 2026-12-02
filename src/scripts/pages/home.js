@@ -262,6 +262,7 @@
     function trySetup() {
       if (started || window.innerWidth > 768) return;
       started = true;
+      window.removeEventListener('resize', trySetup); // only ever built once
       setup();
     }
     trySetup();
@@ -304,18 +305,25 @@
         track.style.transform = 'translateX(' + (-offset) + 'px)';
       }
 
-      function tick() {
+      // Speeds are tuned per 60Hz frame; scale by real frame time (same as the hero carousel)
+      // so a 120Hz phone doesn't scroll twice as fast.
+      var FRAME_MS = 16.67;
+      var lastFrameTime = null;
+
+      function tick(now) {
+        var steps = lastFrameTime === null ? 1 : Math.min(now - lastFrameTime, 100) / FRAME_MS;
+        lastFrameTime = now;
         if (mode === 'auto') {
-          speed += (AMBIENT_SPEED - speed) * SETTLE_LERP;
-          setOffset(offset + speed);
+          speed += (AMBIENT_SPEED - speed) * (1 - Math.pow(1 - SETTLE_LERP, steps));
+          setOffset(offset + speed * steps);
         } else if (mode === 'momentum') {
-          speed *= DECAY;
-          setOffset(offset + speed);
+          speed *= Math.pow(DECAY, steps);
+          setOffset(offset + speed * steps);
           if (Math.abs(speed) < MIN_MOMENTUM) mode = 'auto';
         }
         // 'drag' mode: offset is driven directly by touchmove below, not here
         if (visible) requestAnimationFrame(tick);
-        else ticking = false;
+        else { ticking = false; lastFrameTime = null; } // don't count paused time as one huge frame
       }
 
       // Only run the per-frame loop while the rail is on screen.

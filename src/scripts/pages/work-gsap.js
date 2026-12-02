@@ -11,44 +11,18 @@
     );
   }
 
-  function initVideoCards() {
-    var cards = Array.from(document.querySelectorAll('.work-card'));
-    cards.forEach(function (card) {
-      var v = card.querySelector('video.work-card-video');
-      if (!v || v.hasAttribute('data-autoplay')) return; // autoplay videos manage themselves, see initAutoplayVideos
-
-      card.addEventListener('pointerenter', function () {
-        if (v.getAttribute('preload') !== 'auto') {
-          v.setAttribute('preload', 'auto');
-          v.load();
-        }
-        v.play().then(function () {
-          card.classList.add('is-playing');
-        }).catch(function () {});
-      });
-      card.addEventListener('pointerleave', function () {
-        card.classList.remove('is-playing');
-        v.pause();
-        v.currentTime = 0;
-      });
-    });
-  }
-
+  // Hover previews live in video-cards.js (shared with Automotive).
   function playAutoplayVideosIn(panel) {
     panel.querySelectorAll('.work-card-video[data-autoplay]').forEach(function (v) {
       if (v.dataset.src) {
+        // first visit: load, and keep retrying until it plays - but only while this tab is still the one showing
         v.src = v.dataset.src;
         v.removeAttribute('data-src');
         v.load();
+        playWhenReady(v, function () { return panel.classList.contains('is-active'); });
+      } else if (v.paused) {
+        v.play().catch(function () {});
       }
-      var tryPlay = function () {
-        if (!v.paused) return;
-        var p = v.play();
-        if (p !== undefined) p.catch(function () {});
-      };
-      tryPlay();
-      v.addEventListener('loadeddata', tryPlay);
-      v.addEventListener('canplay', tryPlay);
     });
   }
 
@@ -136,10 +110,9 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { init(); initTabs(); initVideoCards(); });
+    document.addEventListener('DOMContentLoaded', function () { init(); initTabs(); });
   } else {
     init();
     initTabs();
-    initVideoCards();
   }
 })();
