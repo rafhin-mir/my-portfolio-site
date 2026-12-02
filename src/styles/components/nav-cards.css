@@ -139,10 +139,12 @@ html.cardnav-open .cardnav { visibility: visible; }
 }
 .cardnav-img { overflow: hidden; }
 /* hover zoom uses the separate `scale` property so it doesn't fight GSAP's transform on the same image */
-.cardnav-img img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; transition: scale .8s cubic-bezier(.22, 1, .36, 1); }
+.cardnav-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: scale .8s cubic-bezier(.22, 1, .36, 1); }
 
 .cardnav-card:hover { transform: translateY(-8px); }
-.cardnav-card:hover .cardnav-img img { scale: 1.06; }
+
+/* !important: GSAP writes inline `scale: none` on the images it animates, which would beat a normal rule */
+.cardnav-card:hover .cardnav-img img { scale: 1.06 !important; }
 .cardnav-card:active { transform: translateY(-2px); }
 .cardnav-card:focus-visible, .cardnav-text:focus-visible, .cardnav-home:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
 

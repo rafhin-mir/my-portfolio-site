@@ -344,10 +344,12 @@ Files: `components/nav.njk` (top bar), `components/nav-cards.njk` (menu markup a
 
 | Card | Background | Photo | Link |
 |---|---|---|---|
-| Automotive | `--charcoal` | `posters/automotive/hero.jpg` | `/automotive/` |
+| Automotive | `--charcoal` | `automotive/photography/main/LFA-1.jpg` (the orange LFA) | `/automotive/` |
 | Services | `--burgundy-subtle` | `BTS-5.jpg` | `/services/` |
-| Web Design | `--burgundy-dark` | `web-design/lees-desktop.webp` | `/web-design/` |
+| Web Design | `--burgundy-dark` | `web-design/web-design-code.jpg` (code on screen, red and blue tones) | `/web-design/` |
 | About | `--burgundy-rich` | `about/about-me-300zx.jpg` | `/about/` |
+
+Every card photo is centred (`object-position: center`) so the subject sits in the middle at every card shape. Hover zooms the photo slightly with the CSS `scale` property, marked `!important` because GSAP writes an inline `scale: none` on the images during the entrance. Pick photos that are real shoots, dark enough to sit with the palette, not screenshots.
 
 The top row of the menu has the logo (home), **Contact** and **Close**. The text is off-white `#F2EFE9`. Hover is understated: the card lifts slightly and its photo zooms a little. The accent colour is never used in the menu.
 
