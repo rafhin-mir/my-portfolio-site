@@ -1,4 +1,4 @@
-// Browser smoke test for the card menu and dock (the main navigation).
+// Browser smoke test for the navigation: desktop top bar, phone dock + card menu.
 // Needs the dev server running. Run: npm run smoke [-- http://localhost:3010]
 import puppeteer from 'puppeteer';
 
@@ -33,7 +33,20 @@ const state = (p) => p.evaluate(() => ({
   dockShown: getComputedStyle(document.querySelector('.cardnav-dock')).opacity === '1',
 }));
 
-for (const [size, mobile] of [[[390, 664], true], [[1440, 900], false]]) {
+// desktop: the classic top bar with every page link, no dock
+{
+  const d = await open('/services/', [1440, 900], false);
+  const r = await d.evaluate(() => ({
+    links: [...document.querySelectorAll('.nav-links a')].filter((a) => a.getBoundingClientRect().width > 0).length,
+    dock: getComputedStyle(document.querySelector('.cardnav-dock')).display,
+  }));
+  expect(r.links === 6, `1440px: top bar shows ${r.links} of 6 page links`);
+  expect(r.dock === 'none', '1440px: dock visible on desktop');
+  await d.close();
+}
+
+// phone: dock + card menu
+for (const [size, mobile] of [[[390, 664], true]]) {
   const tag = `${size[0]}px`;
 
   // menu opens and closes twice (a reversed GSAP from() once left the cards invisible on reopen),

@@ -9,7 +9,7 @@ Eleventy v3 + Nunjucks + plain CSS + self-hosted GSAP, deployed on Vercel. **REA
 
 ## Run and check
 - Dev server: `npm start` (http://localhost:3000). If one is already running (often `--port 3010`), don't start another.
-- Before every commit: `npm run check` (clean build, JSON-LD, broken links, escaped entities) and `npm run smoke` (opens and closes the card menu at phone and desktop sizes, checks the home dock reveal; needs the dev server running).
+- Before every commit: `npm run check` (clean build, JSON-LD, broken links, escaped entities) and `npm run smoke` (desktop top bar links; opens and closes the card menu on phone, checks the home dock reveal; needs the dev server running).
 - Commit when useful; **push only when the user says "push"**.
 
 ## Screenshots

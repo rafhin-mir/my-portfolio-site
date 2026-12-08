@@ -1,25 +1,55 @@
 .site-nav {
-  /* sits at the top of the page and scrolls away: the dock already carries the logo */
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto;
   z-index: 260;
   padding: 22px 40px;
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
   background: linear-gradient(to bottom, rgba(5,5,5,.85) 0%, transparent 100%);
+  transition: background .3s ease, backdrop-filter .3s ease;
+}
+.site-nav.is-scrolled {
+  background: rgba(5,5,5,.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .nav-logo {
   text-decoration: none;
   display: flex;
   align-items: center;
+  margin-left: 20px;
 }
 .nav-logo img {
   height: 22px;
   width: auto;
   display: block;
 }
+.nav-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav-links a {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--white);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-links a.active { color: var(--white); }
+.nav-links a:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 2px; }
+
+/* up to 1024px the bottom dock navigates: the top bar is just a centred logo that scrolls away */
 @media (max-width: 1024px) {
-  .site-nav { padding: 18px 24px; }
+  .site-nav { position: absolute; justify-content: center; padding: 18px 24px; transition: none; }
+  .site-nav.is-scrolled { background: linear-gradient(to bottom, rgba(5,5,5,.85) 0%, transparent 100%); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .nav-logo { margin-left: 0; }
   .nav-logo img { height: 19px; }
+  .nav-links { display: none; }
 }

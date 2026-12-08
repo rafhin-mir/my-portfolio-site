@@ -27,7 +27,7 @@ npm start            # http://localhost:3000, rebuilds on every save
 | `npx @11ty/eleventy --serve --port 3010` | Same, on another port. It listens on your network too, so a phone on the same Wi‑Fi can open `http://<your-mac-ip>:3010`. |
 | `npm run build` | Production build into `_site/`. |
 | `npm run check` | Clean build plus the safety check (see [Checks](#checks-before-you-push)). **Run this before every push.** |
-| `npm run smoke` | Browser test of the card menu and dock at phone and desktop sizes. Needs the dev server running (`npm run smoke -- http://localhost:3010` for another port). |
+| `npm run smoke` | Browser test of the navigation: desktop top bar links, phone card menu and dock. Needs the dev server running (`npm run smoke -- http://localhost:3010` for another port). |
 
 Requirements: Node.js 18 or newer (developed on Node 25). Eleventy is the only runtime dependency; Puppeteer is a dev dependency used for screenshots.
 
@@ -101,7 +101,7 @@ portfolio-site/
 │   ├── _includes/
 │   │   ├── layouts/base.njk      # The one HTML shell every page uses
 │   │   ├── components/
-│   │   │   ├── nav.njk           # Top bar: just the logo, centred; scrolls away with the page
+│   │   │   ├── nav.njk           # Top bar: desktop = fixed bar with page links; ≤1024px = centred logo that scrolls away
 │   │   │   ├── nav-cards.njk     # The card menu (sits behind the page) + the dock that opens it
 │   │   │   ├── footer.njk        # Logo, socials, nav links, legal links
 │   │   │   └── loader.njk        # Logo intro overlay (variant per page)
@@ -143,7 +143,7 @@ portfolio-site/
 ├── eleventy.config.mjs           # Passthrough copies + two filters (otherVideos, absoluteUrl)
 ├── vercel.json                   # Trailing slashes + cache headers
 ├── check.mjs                     # Post-build safety check (npm run check)
-├── smoke.mjs                     # Browser test of the menu and dock (npm run smoke)
+├── smoke.mjs                     # Browser test of the top bar, menu and dock (npm run smoke)
 ├── screenshot.mjs                # Full-page Puppeteer screenshot → temporary screenshots/ (blocks analytics)
 ├── CLAUDE.md                     # Instructions for AI coding assistants working on this repo
 └── .claude/skills/rafhin-palette # The official colour palette rules
@@ -336,9 +336,9 @@ Defined in `src/styles/base/tokens.css`. Full rules: [`.claude/skills/rafhin-pal
 Files: `components/nav.njk` (top bar), `components/nav-cards.njk` (menu markup and card data), `styles/components/nav-cards.css`, `scripts/core/nav-cards.js`.
 
 **The header, modelled on the reference site:**
-- **Desktop and laptop (over 1024px):** the top bar is just the **RAFHIN** logo, centred. It is not fixed: it scrolls away with the page, since the dock already carries the logo. The pages are reached through the **dock**, a floating white bar fixed at the bottom centre (380px wide, 16px corners; the same bar is used on phones). It holds a menu icon (opens the card menu), the black RAFHIN logo (home) and a Rich burgundy **Start a project** button (to Contact). It rises into place shortly after the page loads, and hides while the menu is open. **On the home page** it starts hidden and slides up once the "Clients / Featured by" section (marked `data-dock-reveal`) reaches 85% of the screen height; it tucks away again if you scroll back to the hero. The hiding is pure CSS (`body:has([data-dock-reveal]) .cardnav-dock:not(.is-shown)`), so it never flashes; an `IntersectionObserver` adds `is-shown`. To get the same on another page, just add `data-dock-reveal` to a section. White is used so it stands out against the black site.
-- **Phone and tablet (1024px and under):** the same centred logo, which also scrolls away. The same white dock sits at the bottom centre, sized to the screen (up to 340px wide), as in the reference app site. There is no ☰ anywhere.
-- The footer has extra bottom padding (112px desktop, 100px phone) so the dock never covers its last line.
+- **Desktop and laptop (over 1024px):** the classic top bar. It is fixed: the **RAFHIN** logo on the left, the six page links from `src/_data/nav.json` on the right (11px, 800 weight, uppercase, 0.12em tracking). The current page's link gets `class="active"` and `aria-current`. Over the hero it sits on a soft black fade; once you scroll past 80px, `nav-cards.js` adds `is-scrolled`, which gives it a solid `rgba(5,5,5,.82)` with a 10px blur. There is no dock and no card menu on desktop (`.cardnav-dock` is `display: none` above 1024px).
+- **Phone and tablet (1024px and under):** the top bar is just the **RAFHIN** logo, centred. It is not fixed: it scrolls away, since the dock carries the logo. The pages are reached through the **dock**, a floating white bar fixed at the bottom centre (380px wide, 16px corners, up to 340px on phones). It holds a menu icon (opens the card menu), the black RAFHIN logo (home) and a Rich burgundy **Start a project** button (to Contact). It rises in shortly after load and hides while the menu is open. **On the home page** it starts hidden and slides up once "Clients / Featured by" (marked `data-dock-reveal`) reaches 85% of the screen height, and tucks away again back at the hero. The hiding is pure CSS (`body:has([data-dock-reveal]) .cardnav-dock:not(.is-shown)`), so it never flashes; an `IntersectionObserver` adds `is-shown`. Add `data-dock-reveal` to a section to get the same on another page. There is no ☰ anywhere.
+- Up to 1024px the footer has extra bottom padding (112px, 100px on phones) so the dock never covers its last line; on desktop it is 28px.
 
 **How it behaves:** tapping the dock's menu icon shrinks the whole page (`#pageContent`) and slides it down into a small rounded "peek" at the bottom of the screen. Behind it, the top row fades in and four cards rise with a slight settle, while their photos ease out of a gentle zoom. Tap the peek, **Close**, or press **Escape** to bring the page back, exactly where you were. Closing plays the same motion in reverse, a little faster.
 
@@ -468,7 +468,7 @@ Then, with the dev server running:
 npm run smoke
 ```
 
-This opens and closes the card menu twice at 390px and 1440px from halfway down a page (checking the cards appear, the page restores and the scroll position is kept), checks a cancelled tap leaves nothing behind, and checks the home dock hides at the hero and appears at "Clients / Featured by". It fails loudly on any script error.
+At 1440px it checks the top bar shows all six links and the dock is hidden. At 390px it opens and closes the card menu twice from halfway down a page (checking the cards appear, the page restores and the scroll position is kept), checks a cancelled tap leaves nothing behind, and checks the home dock hides at the hero and appears at "Clients / Featured by". It fails loudly on any script error.
 
 **Then look at it,** on a laptop width and a phone width:
 - [ ] Open the card menu, close it, and open it again (from the top and halfway down a page).
@@ -488,7 +488,7 @@ If the repo were lost but this README survived, rebuild in this order:
 2. **Tokens and base CSS:** recreate `tokens.css` from the [palette table](#colour-palette-official-do-not-extend-without-approval), plus a reset (black background, white Archivo 14px/1.5 text, `overflow-x: hidden` on body) and typography (italic serif for `em`, `text-wrap: pretty` on paragraphs).
 3. **Data:** recreate the `_data` files using the [shapes above](#data-files). The live site's `/llms.txt` lists every film, website and FAQ, so it's the fastest place to recover that content.
 4. **Layout:** build `base.njk` following [the order above](#how-a-page-is-put-together). Include the inline black background, the view-transition guard, GA, Speculation Rules, meta, JSON-LD, and the loader → `#pageContent` → card menu structure.
-5. **Components:** the top bar (just the centred logo, `position: absolute`, scrolls away), the dock (every width); the card menu ([spec above](#navigation-card-menu)); the footer (logo, socials, nav links, Privacy/Terms, ©); the loader.
+5. **Components:** the top bar (desktop: fixed, logo left and page links right, blurs on scroll; ≤1024px: centred logo, `position: absolute`, scrolls away), the dock (≤1024px); the card menu ([spec above](#navigation-card-menu)); the footer (logo, socials, nav links, Privacy/Terms, ©); the loader.
 6. **Pages:** build each page from its [section list](#pages), using the signature heading pattern (italic lowercase line + heavy uppercase line). Recover copy from the live site if needed.
 7. **Motion:** self-host GSAP 3.12.5 + ScrollTrigger, then write one script per page following the [motion rules](#motion-rules).
 8. **Generated files:** `sitemap.njk`, `robots.njk`, `llms.njk` (always with `| safe`).

@@ -1,5 +1,5 @@
 .site-footer {
-  padding: 52px 40px 112px; /* bottom room for the dock */
+  padding: 52px 40px 28px;
   border-top: 1px solid rgba(245,245,245,.06);
 }
 .footer-top {
@@ -84,6 +84,9 @@
 }
 .footer-legal a:hover { color: var(--white); }
 .footer-legal a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+/* bottom room for the dock, which shows up to 1024px */
+@media (max-width: 1024px) { .site-footer { padding-bottom: 112px; } }
 
 @media (max-width: 768px) {
   .site-footer { padding: 40px 24px 100px; }

@@ -92,7 +92,13 @@ addEventListener('load', () => setTimeout(() => {
   menu.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
 }, 1500));
 
-// Dock. On a page with [data-dock-reveal] (home: "Clients / Featured by") CSS keeps it hidden
+// Desktop top bar: solid with a blur once you scroll past the hero edge
+const siteNav = document.querySelector('.site-nav');
+const navScrolled = () => siteNav.classList.toggle('is-scrolled', scrollY > 80);
+navScrolled();
+addEventListener('scroll', navScrolled, { passive: true });
+
+// Dock (up to 1024px). On a page with [data-dock-reveal] (home: "Clients / Featured by") CSS keeps it hidden
 // until that element's top passes 85% of the screen height, and again if you scroll back above it.
 // Everywhere else it rises in after load.
 const dock = document.querySelector('.cardnav-dock');

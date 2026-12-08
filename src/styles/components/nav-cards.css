@@ -61,6 +61,9 @@ body:has([data-dock-reveal]) .cardnav-dock:not(.is-shown) { opacity: 0; transfor
 .cardnav-dock-menu:focus-visible, .cardnav-dock-logo:focus-visible, .cardnav-dock-cta:focus-visible { outline: 2px solid var(--burgundy-rich); outline-offset: 2px; }
 
 /* phone: same bar, sized to the screen, like the reference */
+/* desktop uses the top bar instead */
+@media (min-width: 1025px) { .cardnav-dock { display: none; } }
+
 @media (max-width: 760px) {
   .cardnav-dock { width: min(340px, calc(100% - 32px)); bottom: 18px; gap: 10px; padding: 6px 6px 6px 8px; border-radius: 14px; }
   .cardnav-dock-cta { padding: 12px 14px; }
