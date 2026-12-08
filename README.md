@@ -27,7 +27,7 @@ npm start            # http://localhost:3000, rebuilds on every save
 | `npx @11ty/eleventy --serve --port 3010` | Same, on another port. It listens on your network too, so a phone on the same Wi‑Fi can open `http://<your-mac-ip>:3010`. |
 | `npm run build` | Production build into `_site/`. |
 | `npm run check` | Clean build plus the safety check (see [Checks](#checks-before-you-push)). **Run this before every push.** |
-| `npm run smoke` | Browser test of the navigation: desktop top bar links, phone card menu and dock. Needs the dev server running (`npm run smoke -- http://localhost:3010` for another port). |
+| `npm run smoke` | Browser test of the navigation: desktop top bar links and the phone ☰ menu. Needs the dev server running (`npm run smoke -- http://localhost:3010` for another port). |
 
 Requirements: Node.js 18 or newer (developed on Node 25). Eleventy is the only runtime dependency; Puppeteer is a dev dependency used for screenshots.
 
@@ -42,7 +42,7 @@ Requirements: Node.js 18 or newer (developed on Node 25). Eleventy is the only r
 5. [Pages](#pages)
 6. [Data files](#data-files)
 7. [Design system](#design-system)
-8. [Navigation (card menu)](#navigation-card-menu)
+8. [Navigation](#navigation)
 9. [Site-wide behaviour](#site-wide-behaviour)
 10. [SEO and AI discovery](#seo-and-ai-discovery)
 11. [Contact form, analytics and third parties](#contact-form-analytics-and-third-parties)
@@ -101,8 +101,8 @@ portfolio-site/
 │   ├── _includes/
 │   │   ├── layouts/base.njk      # The one HTML shell every page uses
 │   │   ├── components/
-│   │   │   ├── nav.njk           # Top bar: desktop = fixed bar with page links; ≤1024px = centred logo that scrolls away
-│   │   │   ├── nav-cards.njk     # The card menu (sits behind the page) + the dock that opens it
+│   │   │   ├── nav.njk           # Top bar: logo + page links (☰ up to 1024px)
+│   │   │   ├── nav-overlay.njk   # Phone/tablet full-screen menu (opened by ☰)
 │   │   │   ├── footer.njk        # Logo, socials, nav links, legal links
 │   │   │   └── loader.njk        # Logo intro overlay (variant per page)
 │   │   └── icons/                # Inline SVG icons (instagram, tiktok, youtube)
@@ -114,13 +114,13 @@ portfolio-site/
 │   │   └── icons/                # Favicons and touch icons
 │   │
 │   ├── scripts/
-│   │   ├── core/                 # On every page: nav-cards.js (menu), loader.js (intro)
+│   │   ├── core/                 # On every page: nav.js (top bar + phone menu), loader.js (intro)
 │   │   ├── pages/                # One script per page that needs one (opt-in via front matter)
 │   │   └── vendor/               # gsap.min.js, ScrollTrigger.min.js
 │   │
 │   ├── styles/
 │   │   ├── base/                 # tokens.css, reset.css, typography.css, view-transitions.css
-│   │   ├── components/           # nav, nav-cards, footer, buttons, loader, layout
+│   │   ├── components/           # nav, footer, buttons, loader, layout
 │   │   └── pages/                # One stylesheet per page
 │   │
 │   ├── index.njk                 # Home  /
@@ -143,7 +143,7 @@ portfolio-site/
 ├── eleventy.config.mjs           # Passthrough copies + two filters (otherVideos, absoluteUrl)
 ├── vercel.json                   # Trailing slashes + cache headers
 ├── check.mjs                     # Post-build safety check (npm run check)
-├── smoke.mjs                     # Browser test of the top bar, menu and dock (npm run smoke)
+├── smoke.mjs                     # Browser test of the top bar and phone menu (npm run smoke)
 ├── screenshot.mjs                # Full-page Puppeteer screenshot → temporary screenshots/ (blocks analytics)
 ├── CLAUDE.md                     # Instructions for AI coding assistants working on this repo
 └── .claude/skills/rafhin-palette # The official colour palette rules
@@ -195,14 +195,14 @@ pageScripts:                 # optional: loads src/scripts/pages/<name>
 4. All SEO meta tags, Open Graph, Twitter Card, and the site-wide JSON-LD.
 5. Favicons, font preconnects, async Google Fonts.
 6. Stylesheets: base → components → the page's own, each with `?v=<build id>`.
-7. Body: loader → `#pageContent` (nav, `<main>`, footer) → the card menu outside `#pageContent`.
-8. Scripts: GSAP, ScrollTrigger, `nav-cards.js`, `loader.js`, then the page's own scripts.
+7. Body: loader → `#pageContent` (nav, phone menu, `<main>`, footer).
+8. Scripts: GSAP, ScrollTrigger, `nav.js`, `loader.js`, then the page's own scripts.
 
 ---
 
 ## Pages
 
-All pages share the top bar, the card menu, the footer and the loader.
+All pages share the top bar, the phone menu, the footer and the loader.
 
 ### Home `/`
 `index.njk`, `home.css`, `home.js`
@@ -309,7 +309,6 @@ Defined in `src/styles/base/tokens.css`. Full rules: [`.claude/skills/rafhin-pal
 - **Where burgundy fields appear:** Web Design (hero fade, marquee, "the full build", CTA) and Work (tab band, closing section). Services, Home, Automotive and About stay black.
 - **Legacy names** (`--primary`, `--primary-tint`, `--accent-crimson`, `--burgundy`, `--burgundy-deep`) still exist as aliases onto this palette, so older CSS keeps working.
 - **The gold stripe** (`--gradient-gold-stripe`, `#b8960c → #d4af6a → #f0e8d0`) is a separate, older brand element: the short line above headings on Services, About, Work, Automotive and the home "Creations" heading. The home hero's stripe is white → `--accent` instead.
-- Card menu text is off-white `#F2EFE9`.
 
 ### Typography
 - **Archivo** for everything sans: 900 weight, uppercase, tight tracking (about `-0.03em` to `-0.05em`) for big headings; 400/500 for body; 700/800 small caps-style labels with wide tracking (`.12em` to `.22em`).
@@ -327,45 +326,16 @@ Defined in `src/styles/base/tokens.css`. Full rules: [`.claude/skills/rafhin-pal
 - Smooth easing (`power3`, `expo.out`, `cubic-bezier(.22,1,.36,1)`), no bounce.
 - Main hero text is never hidden by default: it's visible without JS and only gets a short entrance (about 0.3s, staggered).
 - Below-the-fold reveals use ScrollTrigger with one tween per element.
-- `prefers-reduced-motion` is handled in the card menu, Home, Web Design and film pages. The other pages' GSAP entrances don't check it yet, so add that when touching them.
+- `prefers-reduced-motion` is handled in Home, Web Design and film pages. The other pages' GSAP entrances don't check it yet, so add that when touching them.
 
 ---
 
-## Navigation (card menu)
+## Navigation
 
-Files: `components/nav.njk` (top bar), `components/nav-cards.njk` (menu markup and card data), `styles/components/nav-cards.css`, `scripts/core/nav-cards.js`.
+Files: `components/nav.njk` (top bar), `components/nav-overlay.njk` (phone menu), `styles/components/nav.css`, `scripts/core/nav.js`. The links come from `src/_data/nav.json` (Home, Automotive, Services, Web Design, About, Contact).
 
-**The header, modelled on the reference site:**
-- **Desktop and laptop (over 1024px):** the classic top bar. It is fixed: the **RAFHIN** logo on the left, the six page links from `src/_data/nav.json` on the right (11px, 800 weight, uppercase, 0.12em tracking). The current page's link gets `class="active"` and `aria-current`. Over the hero it sits on a soft black fade; once you scroll past 80px, `nav-cards.js` adds `is-scrolled`, which gives it a solid `rgba(5,5,5,.82)` with a 10px blur. There is no dock and no card menu on desktop (`.cardnav-dock` is `display: none` above 1024px).
-- **Phone and tablet (1024px and under):** the top bar is just the **RAFHIN** logo, centred. It is not fixed: it scrolls away, since the dock carries the logo. The pages are reached through the **dock**, a floating white bar fixed at the bottom centre (380px wide, 16px corners, up to 340px on phones). It holds a menu icon (opens the card menu), the black RAFHIN logo (home) and a Rich burgundy **Start a project** button (to Contact). It rises in shortly after load and hides while the menu is open. **On the home page** it starts hidden and slides up once "Clients / Featured by" (marked `data-dock-reveal`) reaches 85% of the screen height, and tucks away again back at the hero. The hiding is pure CSS (`body:has([data-dock-reveal]) .cardnav-dock:not(.is-shown)`), so it never flashes; an `IntersectionObserver` adds `is-shown`. Add `data-dock-reveal` to a section to get the same on another page. There is no ☰ anywhere.
-- Up to 1024px the footer has extra bottom padding (112px, 100px on phones) so the dock never covers its last line; on desktop it is 28px.
-
-**How it behaves:** tapping the dock's menu icon shrinks the whole page (`#pageContent`) and slides it down into a small rounded "peek" at the bottom of the screen. Behind it, the top row fades in and four cards rise with a slight settle, while their photos ease out of a gentle zoom. Tap the peek, **Close**, or press **Escape** to bring the page back, exactly where you were. Closing plays the same motion in reverse, a little faster.
-
-| Card | Background | Photo | Link |
-|---|---|---|---|
-| Automotive | `--charcoal` | `automotive/photography/main/LFA-1.jpg` (the orange LFA) | `/automotive/` |
-| Services | `--burgundy-subtle` | `BTS-5.jpg` | `/services/` |
-| Web Design | `--burgundy-dark` | `web-design/web-design-code.jpg` (code on screen, red and blue tones) | `/web-design/` |
-| About | `--burgundy-rich` | `about/about-me-300zx.jpg` | `/about/` |
-
-Every card photo is centred (`object-position: center`) so the subject sits in the middle at every card shape. Hover zooms the photo slightly with the CSS `scale` property, marked `!important` because GSAP writes an inline `scale: none` on the images during the entrance. Pick photos that are real shoots, dark enough to sit with the palette, not screenshots.
-
-The top row of the menu has the logo (home), **Contact** and **Close**. The text is off-white `#F2EFE9`. Hover is understated: the card lifts slightly and its photo zooms a little. The accent colour is never used in the menu.
-
-- **Desktop:** four tall cards in a row, with titles rotated to read bottom-to-top.
-- **Phone (≤760px):** four horizontal rows (title and line on the left, photo on the right).
-
-**How it works, technically:**
-- The menu is a fixed layer **behind** `#pageContent` (z-index 0 vs 1). Opening uses GSAP to animate `#pageContent` with `y` + `scale` around a `transform-origin` set to the current scroll position.
-- `clip-path: inset(...)` crops the page to the screen you were on, so it shrinks into one card instead of showing the whole long page.
-- `will-change: transform` is set by the timeline itself and cleared when the menu closes. Setting it any earlier (e.g. on `pointerdown`) is a trap: a cancelled tap would leave it on, and every `position: fixed` element inside the page (the photo lightbox, Web Design's overlay) would then stick to the top of the document instead of the screen.
-- Scrolling is blocked with `wheel`/`touchmove` listeners, not `overflow: hidden`, because the body's `overflow-x: hidden` makes `overflow: hidden` on `<html>` jump the page to the top.
-- Cards animate with `fromTo` (never `from`), so reopening after a reverse doesn't leave them invisible.
-- The card photos load lazily, then are switched to eager about 1.5s after page load, so they're ready before the first open.
-- **Smoothness:** any playing videos on the page pause while the menu is open and resume on close. The page moves with `expo.inOut` over 1.05s; cards and photos use `expo.out`.
-- **Triggers:** any element with `data-cardnav-toggle` opens the menu (today just the dock's menu icon). Focus returns to whichever one opened it.
-- The card hover zoom uses the CSS `scale` property, not `transform`, so it doesn't fight GSAP's transform on the same image.
+- **Desktop and laptop (over 1024px):** a fixed top bar. The **RAFHIN** logo on the left, the six page links on the right (11px, 800 weight, uppercase, 0.12em tracking). Over the hero it sits on a soft black fade; once you scroll past 80px, `nav.js` adds `is-scrolled`, which gives it a solid `rgba(5,5,5,.82)` with a 10px blur.
+- **Phone and tablet (1024px and under):** the same fixed bar with the logo on the left and a ☰ button on the right. The ☰ opens a full-screen black menu: a small "MENU" label, the six links large and uppercase between thin lines (the current page in `--accent`), and the socials with "Built with intent. Made to last." at the bottom. It fades in and the links rise one after another; ✕, **Escape** or tapping a link closes it. Focus is trapped inside while it's open, and the menu is `inert` while closed.
 
 ---
 
@@ -439,7 +409,7 @@ Put the image in `assets/images/automotive/photography/main/` and add `{ "src", 
 ### Add a new page
 1. Create `src/<name>.njk` with the front matter from [How a page is put together](#how-a-page-is-put-together).
 2. Add `src/styles/pages/<name>.css` (and a script in `src/scripts/pages/` if needed).
-3. Add it to `nav.json` if it belongs in the footer. To add it to the card menu (the main way into pages), edit the `cards` list at the top of `nav-cards.njk`.
+3. Add it to `nav.json` to put it in the top bar, the phone menu and the footer.
 4. Add it to `sitemap.njk`, and to `llms.njk` if it describes a service.
 5. Follow the palette skill: palette colours for surfaces, `--accent` for highlights, nothing else.
 
@@ -468,10 +438,10 @@ Then, with the dev server running:
 npm run smoke
 ```
 
-At 1440px it checks the top bar shows all six links and the dock is hidden. At 390px it opens and closes the card menu twice from halfway down a page (checking the cards appear, the page restores and the scroll position is kept), checks a cancelled tap leaves nothing behind, and checks the home dock hides at the hero and appears at "Clients / Featured by". It fails loudly on any script error.
+At 1440px it checks the top bar shows all six links and the ☰ is hidden. At 390px it opens and closes the ☰ menu twice, checking every link appears. It fails loudly on any script error.
 
 **Then look at it,** on a laptop width and a phone width:
-- [ ] Open the card menu, close it, and open it again (from the top and halfway down a page).
+- [ ] On a phone width, open the ☰ menu, close it, and open it again.
 - [ ] Hero text appears quickly; no white flash between pages.
 - [ ] The Web Design marquee loops with no gap; the timelines fill as you scroll.
 - [ ] The contact form shows its success message (use a real test message sparingly).
@@ -487,8 +457,8 @@ If the repo were lost but this README survived, rebuild in this order:
    - `absoluteUrl(url, base)` returns `url` if it starts with `http`, else `base + url`.
 2. **Tokens and base CSS:** recreate `tokens.css` from the [palette table](#colour-palette-official-do-not-extend-without-approval), plus a reset (black background, white Archivo 14px/1.5 text, `overflow-x: hidden` on body) and typography (italic serif for `em`, `text-wrap: pretty` on paragraphs).
 3. **Data:** recreate the `_data` files using the [shapes above](#data-files). The live site's `/llms.txt` lists every film, website and FAQ, so it's the fastest place to recover that content.
-4. **Layout:** build `base.njk` following [the order above](#how-a-page-is-put-together). Include the inline black background, the view-transition guard, GA, Speculation Rules, meta, JSON-LD, and the loader → `#pageContent` → card menu structure.
-5. **Components:** the top bar (desktop: fixed, logo left and page links right, blurs on scroll; ≤1024px: centred logo, `position: absolute`, scrolls away), the dock (≤1024px); the card menu ([spec above](#navigation-card-menu)); the footer (logo, socials, nav links, Privacy/Terms, ©); the loader.
+4. **Layout:** build `base.njk` following [the order above](#how-a-page-is-put-together). Include the inline black background, the view-transition guard, GA, Speculation Rules, meta, JSON-LD, and the loader → `#pageContent` structure.
+5. **Components:** the top bar and phone menu ([spec above](#navigation)); the footer (logo, socials, nav links, Privacy/Terms, ©); the loader.
 6. **Pages:** build each page from its [section list](#pages), using the signature heading pattern (italic lowercase line + heavy uppercase line). Recover copy from the live site if needed.
 7. **Motion:** self-host GSAP 3.12.5 + ScrollTrigger, then write one script per page following the [motion rules](#motion-rules).
 8. **Generated files:** `sitemap.njk`, `robots.njk`, `llms.njk` (always with `| safe`).
@@ -504,7 +474,6 @@ Media (videos, photos, posters, logos) lives in `src/assets/` in the repo. Origi
 - **The italic serif isn't IvyPresto.** The font request asks Google Fonts for "IvyPresto Display", but Google doesn't host it, so every browser uses its default serif (Times/Georgia-style). The live look depends on that fallback. To use real IvyPresto, license it (it's a commercial font), add `@font-face` files in `src/assets/fonts/`, and remove it from the Google Fonts URL.
 - **`| safe` on computed values.** Film page titles and descriptions pass through Nunjucks twice (once in `eleventyComputed`, once in the layout), so text with apostrophes needs `| safe` to avoid `&#39;`.
 - **Trailing slashes.** Always link to `/page/` (with the slash). Vercel is set to trailing slashes, and a missing slash costs a redirect.
-- **`position: fixed` inside a transform.** Anything fixed inside `#pageContent` breaks while it's transformed (the menu sets `transform` and `will-change` only while open). That's why the dock and the menu live outside `#pageContent`.
 - **Automotive filmstrip clones.** The duplicated columns get their video through `captureStream()` (`srcObject`), not `src`, so play/pause checks must test `!v.src && !v.srcObject`.
 - **3D carousel hover.** It uses `getBoundingClientRect()` to find the front card, because `pointer-events` is unreliable in 3D space.
 - **GSAP `from()` after a reverse.** It animates from the hidden state to the hidden state. Use `fromTo()` for anything that reopens.
