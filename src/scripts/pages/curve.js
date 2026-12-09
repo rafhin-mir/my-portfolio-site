@@ -3,6 +3,8 @@
 // drag/swipe, the arrows, or tapping a side card (which brings it to the front).
 // Markup: .curve > .curve-stage > .curve-card × n. Arrows are .curve-btn[data-dir] inside the .curve,
 // or anywhere with aria-controls set to the .curve's id. Styles live with the page.
+// data-loop="false": no clones, it stops at the ends (an arrow is disabled there) and page scroll
+// doesn't turn it. Use it when the cards are the whole set and must not look like more.
 // Each time a new card reaches the front, the .curve element fires `curve:front` with { card }.
 // A <video> in the front card plays; the others pause.
 (function () {
@@ -12,8 +14,10 @@
     var stage = el.querySelector('.curve-stage');
     var cards = Array.from(stage.children);
     var real = cards.length;
+    var loop = el.dataset.loop !== 'false';
+    var btns = el.id ? document.querySelectorAll('.curve-btn[aria-controls="' + el.id + '"]') : el.querySelectorAll('.curve-btn');
     // enough cards to fill the arc on both sides without one visibly jumping across
-    for (var k = 0; cards.length < 10; k++) {
+    for (var k = 0; loop && cards.length < 10; k++) {
       var c = cards[k % real].cloneNode(true);
       c.setAttribute('aria-hidden', 'true');
       c.tabIndex = -1;
@@ -29,7 +33,7 @@
     var drift = 0;                     // extra turn from page scroll
     var R, step, pitch, front = -1, visible = false, dragging = false, ticking = false, last = null;
 
-    function wrap(s) { return ((s % n) + n + n / 2) % n - n / 2; }
+    function wrap(s) { return loop ? ((s % n) + n + n / 2) % n - n / 2 : s; }
 
     function measure() {
       var w = cards[0].offsetWidth;
@@ -65,6 +69,7 @@
       front = i;
       cards[i].classList.add('is-front');
       if (visible) play(videos[i]);
+      if (!loop) btns.forEach(function (b) { b.disabled = (+b.dataset.dir < 0 && i === 0) || (+b.dataset.dir > 0 && i === n - 1); });
       el.dispatchEvent(new CustomEvent('curve:front', { detail: { card: cards[i] } }));
     }
 
@@ -86,11 +91,16 @@
     }
     function kick() { if (!ticking && visible) { ticking = true; requestAnimationFrame(tick); } }
     // keep base + drift on a whole card, so it always comes to rest with one card dead centre
-    function settle(target) { base = Math.round(target) - drift; kick(); }
+    function settle(target) {
+      var t = Math.round(target);
+      if (!loop) t = Math.min(Math.max(t, 0), n - 1);
+      base = t - drift;
+      kick();
+    }
     function goTo(card) { base += wrap(cards.indexOf(card) - (base + drift)); kick(); }
 
     function onScroll() {
-      if (!visible || reduce) return;
+      if (!visible || reduce || !loop) return;
       var r = el.getBoundingClientRect();
       var p = (innerHeight - r.top) / (innerHeight + r.height); // 0 entering, 1 leaving
       drift = (Math.min(Math.max(p, 0), 1) - 0.5) * 3;         // about three cards over the pass
@@ -141,7 +151,6 @@
       var card = e.target.closest('.curve-card');
       if (card && card !== cards[front]) goTo(card);
     });
-    var btns = el.id ? document.querySelectorAll('.curve-btn[aria-controls="' + el.id + '"]') : el.querySelectorAll('.curve-btn');
     btns.forEach(function (b) {
       b.addEventListener('click', function () { settle(base + drift + (+b.dataset.dir)); });
     });

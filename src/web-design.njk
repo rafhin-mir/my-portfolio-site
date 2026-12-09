@@ -91,19 +91,17 @@ pageScripts:
 
   </div>
 
-  {#- Real screens from each site, alternating sites around the curve (curve.js). The front screen
-      picks which site's details show underneath. -#}
-  <div class="curve" id="workCurve" role="region" aria-roledescription="carousel" aria-label="Screens from websites I built">
+  {#- One card per site, each a live view: the whole page scrolls slowly inside the frame (web-design-gsap.js).
+      No loop, so it never looks like more sites than there are; the other site peeks in at the side (curve.js). -#}
+  <div class="curve" id="workCurve" data-loop="false" role="region" aria-roledescription="carousel" aria-label="Websites I built">
     <div class="curve-stage">
-      {%- for i in range(webProjects[0].screens | length) %}
       {%- for p in webProjects %}
-      <a class="curve-card" href="{{ p.url }}" target="_blank" rel="noopener" data-site="{{ loop.index0 }}">
+      <a class="curve-card" href="{{ p.url }}" target="_blank" rel="noopener" data-site="{{ loop.index0 }}" aria-label="{{ p.name }}, open the live site">
         <span class="curve-face">
-          <img src="{{ p.screens[i].src }}" alt="{{ p.screens[i].alt }}" width="1200" height="750" loading="lazy" decoding="async">
+          <span class="wds-work-shot"><img src="{{ p.desktop }}" alt="{{ p.name }} website, full page" width="1200" height="{{ p.desktopH }}" loading="lazy" decoding="async"></span>
           <span class="wds-work-url">{{ p.domain }}</span>
         </span>
       </a>
-      {%- endfor %}
       {%- endfor %}
     </div>
   </div>
@@ -120,9 +118,10 @@ pageScripts:
       </div>
       {%- endfor %}
     </div>
+    {#- Each button names the site it goes to; the one with nowhere to go is hidden. -#}
     <div class="curve-nav">
-      <button type="button" class="curve-btn" data-dir="-1" aria-controls="workCurve" aria-label="Previous screen"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg></button>
-      <button type="button" class="curve-btn" data-dir="1" aria-controls="workCurve" aria-label="Next screen"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 3 4 4-4 4"/></svg></button>
+      <button type="button" class="curve-btn" data-dir="-1" aria-controls="workCurve"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3 4.5 7l4 4"/></svg><span class="curve-btn-label">Previous site</span></button>
+      <button type="button" class="curve-btn" data-dir="1" aria-controls="workCurve"><span class="curve-btn-label">Next site</span><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 3 4 4-4 4"/></svg></button>
     </div>
   </div>
 </section>

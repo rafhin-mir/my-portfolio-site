@@ -239,7 +239,7 @@ Outlined "CRAFT" watermark and a gold stripe in the header. Four service cards: 
 `web-design.njk`, `web-design.css`, `curve.js` + `web-design-gsap.js`
 1. **Hero:** "BUILD" watermark, *no stock photos.* / **NO TEMPLATES.**, a short line, "Start a project →" and "See the work". A burgundy fade at the bottom.
 2. **Marquee:** a burgundy strip of words that scrolls in a seamless loop (two identical copies; the track moves −50%).
-3. **Live and built (`#work`):** a curved carousel (see [Curved carousel](#curved-carousel)) of real screens from the sites in `webProjects.json`, alternating sites, each with its domain on a pill. Under it sit the details of whichever site is at the front (trade · place, name, summary, scope, "Visit site ↗"), which swap as the curve turns, with the arrows beside them (below on phones). Clicking the front screen opens that site in a new tab.
+3. **Live and built (`#work`):** one card per site in `webProjects.json` on a curved carousel ([Curved carousel](#curved-carousel)) with `data-loop="false"`, so it shows exactly the sites there are, never repeats. Each card is a live view: the site's full-page screenshot scrolls slowly down and back inside the frame (`initWorkScroll` in `web-design-gsap.js`), with its domain on a pill. The other site peeks in at the side, turned in on the curve. Below sit the front site's details (trade · place, name, summary, scope, "Visit site ↗") and a white pill button named after the other site ("Castillo Automotive →" / "← Lee's Autoworks"); the direction with nowhere to go is hidden. Clicking the front card opens that site in a new tab.
 4. **Every site comes with THE FULL BUILD:** zigzag timeline on a burgundy section. The line fills and the dots light up as you scroll (white).
 5. **The way WE BUILD:** the same timeline on black.
 6. **CTA:** *let's build* **YOUR NEXT SITE.**, a burgundy section with a white button.
@@ -283,7 +283,7 @@ Edit content here rather than in templates wherever possible.
 | `social.json` | `[{ label, href, icon }]`, where icon is `instagram`, `tiktok` or `youtube` | Footer |
 | `clientVideos.json` | `[{ slug, title, category, vimeoId, aspectRatio, poster, description, durationSeconds, uploadDate }]`, 17 films (Automotive / Brand / Feature) | Film pages, video cards, sitemap, llms.txt |
 | `automotivePhotos.json` | `[{ src, alt, land }]`, where `land: true` means landscape | Automotive gallery + lightbox |
-| `webProjects.json` | `[{ name, place, trade, summary, short, url, domain, screens: [{ src, alt }] }]`. `screens` are 1200×750 WebP crops of real sections of the site, in `assets/images/web-design/screens/`. Every site needs the same number of screens (the carousel alternates them). | Web Design rail, ItemList JSON-LD, llms.txt |
+| `webProjects.json` | `[{ name, place, trade, summary, short, url, domain, desktop, desktopH }]`. `desktop` is a full-page screenshot 1200px wide (WebP); `desktopH` is its pixel height. | Web Design carousel, ItemList JSON-LD, llms.txt |
 | `faqs.json` | `[{ q, a, html? }]`. `a` is plain text (JSON-LD, llms.txt); optional `html` is the on-page version with links. | FAQ page, FAQPage JSON-LD, llms.txt |
 | `build.js` | Exports a new id each build | `?v=` on every CSS/JS URL |
 
@@ -342,10 +342,11 @@ Files: `components/nav.njk` (top bar), `components/nav-overlay.njk` (phone menu)
 
 ## Curved carousel
 
-Files: `src/scripts/pages/curve.js` (shared, list it first in `pageScripts`), styles in the page's CSS (today `web-design.css`). Used on Web Design's "live and built".
+Files: `src/scripts/pages/curve.js` (shared, list it first in `pageScripts`), styles in the page's CSS (today `web-design.css`). Used on Web Design's "live and built" (no-loop mode, one card per site).
 
 - **The look:** cards sit on the inside of a cylinder with you at its centre, modelled on a reference the user liked. The front card faces you; the side cards come closer and turn in, and a shade (`--shade`, set per card) darkens them the further round they are. The row fades into the dark at the screen edges with a CSS mask.
 - **Movement:** it loops. Scrolling the page past it turns it about three cards; when scrolling stops it eases onto the nearest card, so one card always ends up dead centre. Drag or swipe (a flick carries on a little), the arrows, or clicking/tapping a side card brings that card to the front. Vertical swipes still scroll the page (`touch-action: pan-y`).
+- **No-loop mode (`data-loop="false"`):** no clones, it stops at the first and last card, page scroll doesn't turn it, and an arrow is `disabled` when there's nowhere to go in its direction. Use it when the cards are the whole set and must not look like more (Web Design has two sites, so two cards).
 - **Markup:** `.curve#id > .curve-stage > .curve-card × n`, each card holding a `.curve-face` (the rounded, clipped part that rises in left to right the first time it comes into view). Arrows are `.curve-btn[data-dir="-1"|"1"]`, either inside the `.curve` or anywhere with `aria-controls` set to its id.
 - **Events:** the `.curve` fires `curve:front` with `{ card }` whenever a new card reaches the front (Web Design uses it to swap the site details). A `<video>` in the front card plays and the others pause, for use with clips.
 - **How it works:** each card gets `translateZ(R) rotateY(-angle) translateZ(-R)` inside a stage with `perspective ≈ 1.7R`, where `R` is about ¾ of the width. Fewer than ten cards are cloned to fill the arc (clones are `aria-hidden`, out of the tab order). The loop runs only while the carousel is on screen and stops once it settles. With reduced motion it jumps instead of easing and doesn't turn with scroll.
@@ -413,9 +414,9 @@ All of these are named in the Privacy Policy. If you add a service, update `priv
 3. That's it: `/work/<slug>/`, the sitemap and `llms.txt` update themselves. Link a card to it wherever it should appear.
 
 ### Add a website to the Web Design page
-1. Take a full-page desktop screenshot of the client site at 1200px wide. Crop five 1200×750 screens from its strongest sections (hero, a service, the owner, real work, the closing call to action), each starting on a section edge, and save them as WebP in `src/assets/images/web-design/screens/<name>-1.webp` … `-5.webp`. Pillow works: `Image.open(full).crop((0, y, 1200, y + 750)).save(out, 'WEBP', quality=80, method=6)` (the dev Mac's `ffmpeg` has no WebP encoder).
-2. Add an entry to `webProjects.json` with `name`, `place`, `trade`, `summary` (2 sentences: what it was, what you did), `short` (scope, e.g. "Redesign · Photography · SEO"), `url`, `domain`, and `screens` (`src` plus a plain `alt` describing what the screen shows). Use the same number of screens as the other sites.
-3. The curve, the details panel, the JSON-LD and `llms.txt` update automatically. With three or more sites the curve has enough real screens on its own; it only clones cards when there are fewer than ten. Consider adding a FAQ mention too.
+1. Take a full-page desktop screenshot of the client site 1200px wide, and save it as WebP in `src/assets/images/web-design/<name>-desktop.webp` (Pillow: `Image.open(png).save(out, 'WEBP', quality=80, method=6)`; the dev Mac's `ffmpeg` has no WebP encoder).
+2. Add an entry to `webProjects.json` with `name`, `place`, `trade`, `summary` (2 sentences: what it was, what you did), `short` (scope, e.g. "Redesign · Photography · SEO"), `url`, `domain`, `desktop` and `desktopH` (the image height in pixels).
+3. The carousel card, the arrow labels, the JSON-LD and `llms.txt` update automatically. Consider adding a FAQ mention too.
 
 ### Add or edit an FAQ
 Edit `faqs.json`. Put plain text in `a`, and add `html` only if the on-page answer needs links.
