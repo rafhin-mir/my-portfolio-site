@@ -159,229 +159,153 @@
     });
   }
 
-  function initShowcaseRail(railId, initialIndex) {
-    var rail = document.getElementById(railId);
-    if (!rail) return;
-    var items = Array.from(rail.querySelectorAll('.showcase-item'));
-    var videos = items.map(function (item) { return item.querySelector('.showcase-video'); });
-    var activeIndex = initialIndex || 0;
-    var hoverTimer = null;
-    var loaded = false;
+  // Curved carousel (Showcase + Brands). The cards sit on the inside of a cylinder with you at
+  // its centre, so the side cards come closer and turn in. It loops, drifts a little as the page
+  // scrolls past, and moves by drag/swipe, the arrows, or tapping a side card (which brings it
+  // to the front). Only the front card's clip plays.
+  function initCurves() {
+    document.querySelectorAll('.curve').forEach(initCurve);
+  }
 
-    function playVideo(v) {
-      if (!v) return;
-      if (v.readyState >= 3) {
-        v.play().catch(function () {});
-      } else {
-        v.addEventListener('canplay', function () { v.play().catch(function () {}); }, { once: true });
+  function initCurve(el) {
+    var stage = el.querySelector('.curve-stage');
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cards = Array.from(stage.children);
+    var real = cards.length;
+    // enough cards to fill the arc on both sides without one visibly jumping across
+    for (var k = 0; cards.length < 10; k++) {
+      var c = cards[k % real].cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      c.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; });
+      stage.appendChild(c);
+      cards.push(c);
+    }
+    var n = cards.length;
+    var videos = cards.map(function (c) { return c.querySelector('video'); });
+
+    var base = +el.dataset.start || 0; // where the arrows/drag want to be (in cards)
+    var pos = base;                    // where it is now, easing toward base + drift
+    var drift = 0;                     // extra turn from page scroll
+    var R, step, pitch, front = -1, visible = false, dragging = false, ticking = false, last = null;
+
+    function measure() {
+      var w = cards[0].offsetWidth;
+      var vw = el.clientWidth;
+      var gap = vw < 700 ? 12 : 20;
+      R = Math.max(vw * 0.75, w * 1.6);
+      pitch = w + gap;
+      step = pitch / R;                      // radians between neighbours
+      stage.style.perspective = Math.round(R * 1.7) + 'px'; // further back = gentler curve
+      render();
+    }
+
+    function wrap(s) { return ((s % n) + n + n / 2) % n - n / 2; }
+
+    function render() {
+      var nearest = 0, best = 99;
+      for (var i = 0; i < n; i++) {
+        var s = wrap(i - pos);
+        var a = s * step;
+        var show = Math.abs(a) < 1.25;
+        cards[i].style.visibility = show ? '' : 'hidden';
+        if (show) {
+          cards[i].style.transform = 'translateZ(' + R + 'px) rotateY(' + (-a) + 'rad) translateZ(' + (-R) + 'px)';
+          cards[i].style.setProperty('--shade', Math.min(Math.abs(s) * 0.45, 0.85).toFixed(3)); // further round = darker
+        }
+        if (Math.abs(s) < best) { best = Math.abs(s); nearest = i; }
       }
+      if (nearest !== front) setFront(nearest);
     }
 
-    function loadOthers() {
-      videos.forEach(function (v, i) {
-        if (!v || i === activeIndex) return;
-        if (v.getAttribute('preload') === 'none') {
-          v.setAttribute('preload', 'metadata');
-          v.load();
-        }
-      });
+    function setFront(i) {
+      if (front > -1) { cards[front].classList.remove('is-front'); videos[front].pause(); }
+      front = i;
+      cards[i].classList.add('is-front');
+      if (visible) play(videos[i]);
     }
 
-    function loadActive() {
-      if (loaded) return;
-      loaded = true;
-      var av = videos[activeIndex];
-      if (!av) return;
-      av.setAttribute('preload', 'auto');
-      av.load();
-      playVideo(av);
-      // Load other panels' metadata once active starts playing
-      av.addEventListener('playing', loadOthers, { once: true });
-      setTimeout(loadOthers, 2500); // fallback if playing never fires
+    function play(v) {
+      if (v.getAttribute('preload') !== 'auto') { v.setAttribute('preload', 'auto'); v.load(); }
+      v.play().catch(function () {});
     }
 
-    if (window.IntersectionObserver) {
-      var io = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { loadActive(); io.disconnect(); }
-      }, { rootMargin: '0px 0px 400px 0px' });
-      io.observe(rail);
+    function tick(now) {
+      var steps = last === null ? 1 : Math.min(now - last, 100) / 16.67; // frame-rate independent
+      last = now;
+      var target = base + drift;
+      pos += (target - pos) * (reduce ? 1 : 1 - Math.pow(1 - 0.09, steps));
+      if (Math.abs(target - pos) < 0.0005) pos = target;
+      render();
+      if (visible && (dragging || pos !== target)) requestAnimationFrame(tick);
+      else { ticking = false; last = null; }
+    }
+    function kick() { if (!ticking && visible) { ticking = true; requestAnimationFrame(tick); } }
 
-      // Once loaded, the active video would otherwise keep decoding forever even after
-      // the rail scrolls off-screen — pause it while out of view, resume when it's back.
-      var visibilityIO = new IntersectionObserver(function (entries) {
-        var av = videos[activeIndex];
-        if (!av) return;
-        if (entries[0].isIntersecting) {
-          if (loaded) playVideo(av);
-        } else {
-          av.pause();
-        }
-      }, { threshold: 0 });
-      visibilityIO.observe(rail);
-    } else {
-      loadActive();
+    function onScroll() {
+      if (!visible || reduce) return;
+      var r = el.getBoundingClientRect();
+      var p = (innerHeight - r.top) / (innerHeight + r.height); // 0 entering, 1 leaving
+      drift = (Math.min(Math.max(p, 0), 1) - 0.5) * 3; // about three cards over the section's pass
+      kick();
     }
 
-    function changeItem(index) {
-      if (index === activeIndex) return;
-      loadActive();
-      videos[activeIndex].pause();
-      items[activeIndex].classList.remove('is-active');
-      activeIndex = index;
-      items[activeIndex].classList.add('is-active');
-      var nv = videos[activeIndex];
-      if (nv) {
-        if (nv.getAttribute('preload') !== 'auto') {
-          nv.setAttribute('preload', 'auto');
-          nv.load();
-        }
-        playVideo(nv);
-      }
-    }
-
-    items.forEach(function (item, i) {
-      item.addEventListener('pointerenter', function () {
-        clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(function () { changeItem(i); }, 50);
-      });
-      item.addEventListener('click', function () { changeItem(i); });
+    // drag / swipe (vertical swipes still scroll the page: touch-action: pan-y)
+    var startX = 0, startBase = 0, moved = 0, vx = 0, lastX = 0, lastT = 0;
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      dragging = true; moved = 0; vx = 0;
+      startX = lastX = e.clientX; lastT = e.timeStamp; startBase = base;
+      kick();
     });
-  }
-
-  function initClientShowcaseInfinite() {
-    var rail = document.getElementById('clientShowcaseRail');
-    if (!rail) return;
-
-    // This used to check window.innerWidth once, at load. If the page loaded
-    // at desktop width and the viewport was only resized afterward (narrowing
-    // the window, rotating a tablet, toggling DevTools device mode without a
-    // refresh), the mobile marquee would never initialize - the rail would
-    // just sit there as the hover-only accordion with nothing to hover.
-    // Re-check on resize instead, and only build the marquee once.
-    var started = false;
-    function trySetup() {
-      if (started || window.innerWidth > 768) return;
-      started = true;
-      window.removeEventListener('resize', trySetup); // only ever built once
-      setup();
+    addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      if (moved > 6) el.classList.add('is-dragging');
+      vx = vx * 0.7 + ((e.clientX - lastX) / Math.max(e.timeStamp - lastT, 1)) * 0.3;
+      lastX = e.clientX; lastT = e.timeStamp;
+      base = startBase - dx / pitch;
+    });
+    function release() {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove('is-dragging');
+      base = Math.round(base - (vx * 180) / pitch); // a flick carries on a little
+      kick();
     }
-    trySetup();
-    window.addEventListener('resize', trySetup);
+    addEventListener('pointerup', release);
+    addEventListener('pointercancel', release);
+    stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-    function setup() {
-      // Build a track element and move items into it
-      var track = document.createElement('div');
-      track.className = 'showcase-rail--vert-track';
-
-      var origItems = Array.from(rail.querySelectorAll('.showcase-item'));
-      origItems.forEach(function (item) { track.appendChild(item); });
-      origItems.forEach(function (item) {
-        var clone = item.cloneNode(true);
-        clone.setAttribute('aria-hidden', 'true');
-        track.appendChild(clone);
-      });
-      rail.appendChild(track);
-
-      // Smooothy-style drag: real momentum that carries past the finger lifting
-      // off and decays smoothly back into the ambient auto-scroll, instead of
-      // a hard 1:1 follow that abruptly resumes a constant speed after a pause.
-      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var AMBIENT_SPEED = reduceMotion ? 0 : 0.3; // px/frame once settled; drag still works with reduced motion
-      var MAX_FLICK_SPEED = 6;   // px/frame cap so a hard flick doesn't blow past neighbours
-      var DECAY = 0.95;          // momentum falloff per frame
-      var SETTLE_LERP = 0.06;    // how quickly speed eases back to ambient after momentum dies out
-      var MIN_MOMENTUM = 0.02;   // px/frame below which momentum is considered done
-
-      var offset = 0;
-      var loopW = 0;
-      var speed = AMBIENT_SPEED; // current effective px/frame, signed
-      var mode = 'auto';         // 'auto' | 'drag' | 'momentum'
-      var touchLastX = 0;
-      var touchLastT = 0;
-      var velocity = 0;          // smoothed px/ms while dragging
-
-      function setOffset(x) {
-        offset = ((x % loopW) + loopW) % loopW;
-        track.style.transform = 'translateX(' + (-offset) + 'px)';
+    // a click that ended a drag does nothing; a click on a side card brings it to the front
+    stage.addEventListener('click', function (e) {
+      var card = e.target.closest('.curve-card');
+      if (moved > 6 || (card && card !== cards[front])) {
+        e.preventDefault();
+        if (moved <= 6 && card) { base += Math.round(wrap(cards.indexOf(card) - pos)); kick(); }
       }
+      moved = 0;
+    }, true);
+    // keyboard: focusing a side card's link turns it to the front
+    stage.addEventListener('focusin', function (e) {
+      var card = e.target.closest('.curve-card');
+      if (card && card !== cards[front]) { base += Math.round(wrap(cards.indexOf(card) - pos)); kick(); }
+    });
+    el.querySelectorAll('.curve-btn').forEach(function (b) {
+      b.addEventListener('click', function () { base = Math.round(base) + (+b.dataset.dir); kick(); });
+    });
 
-      // Speeds are tuned per 60Hz frame; scale by real frame time (same as the hero carousel)
-      // so a 120Hz phone doesn't scroll twice as fast.
-      var FRAME_MS = 16.67;
-      var lastFrameTime = null;
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible) { el.classList.add('is-in'); play(videos[front]); onScroll(); kick(); }
+      else videos[front].pause();
+    }, { rootMargin: '0px 0px -10% 0px' }).observe(el);
 
-      function tick(now) {
-        var steps = lastFrameTime === null ? 1 : Math.min(now - lastFrameTime, 100) / FRAME_MS;
-        lastFrameTime = now;
-        if (mode === 'auto') {
-          speed += (AMBIENT_SPEED - speed) * (1 - Math.pow(1 - SETTLE_LERP, steps));
-          setOffset(offset + speed * steps);
-        } else if (mode === 'momentum') {
-          speed *= Math.pow(DECAY, steps);
-          setOffset(offset + speed * steps);
-          if (Math.abs(speed) < MIN_MOMENTUM) mode = 'auto';
-        }
-        // 'drag' mode: offset is driven directly by touchmove below, not here
-        if (visible) requestAnimationFrame(tick);
-        else { ticking = false; lastFrameTime = null; } // don't count paused time as one huge frame
-      }
-
-      // Only run the per-frame loop while the rail is on screen.
-      var visible = true;
-      var ticking = false;
-      function startTicking() {
-        if (ticking || !loopW) return;
-        ticking = true;
-        requestAnimationFrame(tick);
-      }
-
-      function start() {
-        loopW = track.scrollWidth / 2;
-        if (window.IntersectionObserver) {
-          new IntersectionObserver(function (entries) {
-            visible = entries[0].isIntersecting;
-            if (visible) startTicking();
-          }).observe(rail);
-        }
-        startTicking();
-      }
-
-      rail.addEventListener('touchstart', function (e) {
-        mode = 'drag';
-        velocity = 0;
-        touchLastX = e.touches[0].clientX;
-        touchLastT = performance.now();
-      }, { passive: true });
-
-      rail.addEventListener('touchmove', function (e) {
-        var x = e.touches[0].clientX;
-        var t = performance.now();
-        var dx = touchLastX - x;
-        var dt = Math.max(t - touchLastT, 1);
-        velocity = velocity * 0.75 + (dx / dt) * 0.25; // low-pass so one noisy sample can't dominate
-        touchLastX = x;
-        touchLastT = t;
-        setOffset(offset + dx);
-      }, { passive: true });
-
-      function startMomentum() {
-        if (mode !== 'drag') return;
-        mode = 'momentum';
-        speed = Math.max(-MAX_FLICK_SPEED, Math.min(MAX_FLICK_SPEED, velocity * 16.67));
-      }
-
-      rail.addEventListener('touchend', startMomentum, { passive: true });
-      rail.addEventListener('touchcancel', startMomentum, { passive: true });
-
-      // Start after layout is painted
-      setTimeout(start, 100);
-    }
-  }
-
-  function initShowcase() {
-    initShowcaseRail('showcaseRail', 2);
-    initShowcaseRail('clientShowcaseRail', 0);
-    initClientShowcaseInfinite();
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', measure);
+    measure();
+    // entrance runs left to right across what's on screen
+    cards.forEach(function (c, i) { c.style.setProperty('--i', Math.max(0, Math.round(wrap(i - pos)) + 3)); });
   }
 
   // Grab-and-drag the hero 3D carousel: horizontal drag spins the ring with
@@ -532,11 +456,11 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { init(); initCarouselHover(); initShowcase(); initHeroVideos(); initCarouselDrag(); });
+    document.addEventListener('DOMContentLoaded', function () { init(); initCarouselHover(); initCurves(); initHeroVideos(); initCarouselDrag(); });
   } else {
     init();
     initCarouselHover();
-    initShowcase();
+    initCurves();
     initHeroVideos();
     initCarouselDrag();
   }
