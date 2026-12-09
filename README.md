@@ -239,7 +239,7 @@ Outlined "CRAFT" watermark and a gold stripe in the header. Four service cards: 
 `web-design.njk`, `web-design.css`, `web-design-gsap.js`
 1. **Hero:** "BUILD" watermark, *no stock photos.* / **NO TEMPLATES.**, a short line, "Start a project →" and "See the work". A burgundy fade at the bottom.
 2. **Marquee:** a burgundy strip of words that scrolls in a seamless loop (two identical copies; the track moves −50%).
-3. **Live and built (`#work`):** both sites in `webProjects.json` side by side, each a big live preview: the site's full-page screenshot scrolls slowly down and back up inside a 5:4 frame (`initWorkScroll` in `web-design-gsap.js`), the second half a cycle behind so one goes down while the other comes up. The two frames lean into a shallow V (each `rotateY(±14deg)` with its own `perspective`, inner edges back) and square up on hover; clicking one opens the live site. Under each: trade · place, the name, summary, scope and "Visit site ↗". On phones they stack, flat.
+3. **Live and built (`#work`):** both sites in `webProjects.json` side by side, each a big live preview: the site's full-page screenshot scrolls slowly down and back up inside a 5:4 frame (`initWorkScroll` in `web-design-gsap.js`), the second half a cycle behind so one goes down while the other comes up. Hovering a frame lifts it slightly; clicking it opens the live site. Under each: trade · place, the name, summary, scope and "Visit site ↗". On phones they stack.
 4. **Every site comes with THE FULL BUILD:** zigzag timeline on a burgundy section. The line fills and the dots light up as you scroll (white).
 5. **The way WE BUILD:** the same timeline on black.
 6. **CTA:** *let's build* **YOUR NEXT SITE.**, a burgundy section with a white button.
@@ -410,7 +410,7 @@ All of these are named in the Privacy Policy. If you add a service, update `priv
 ### Add a website to the Web Design page
 1. Take a full-page desktop screenshot of the client site 1200px wide, and save it as WebP in `src/assets/images/web-design/<name>-desktop.webp` (Pillow: `Image.open(png).save(out, 'WEBP', quality=80, method=6)`; the dev Mac's `ffmpeg` has no WebP encoder).
 2. Add an entry to `webProjects.json` with `name`, `place`, `trade`, `summary` (2 sentences: what it was, what you did), `short` (scope, e.g. "Redesign · Photography · SEO"), `url`, `domain`, `desktop` and `desktopH` (the image height in pixels).
-3. The preview, the JSON-LD and `llms.txt` update automatically. The grid is built for two side by side; with a third site, decide how the V should work (e.g. three columns, or a second row). Consider adding a FAQ mention too.
+3. The preview, the JSON-LD and `llms.txt` update automatically. The grid is built for two side by side; with a third site, decide how the layout should work (e.g. three columns, or a second row). Consider adding a FAQ mention too.
 
 ### Add or edit an FAQ
 Edit `faqs.json`. Put plain text in `a`, and add `html` only if the on-page answer needs links.
