@@ -6,7 +6,6 @@ pageKey: web-design
 pageCSS: web-design.css
 permalink: /web-design/
 pageScripts:
-  - curve.js
   - web-design-gsap.js
 ---
 
@@ -91,38 +90,24 @@ pageScripts:
 
   </div>
 
-  {#- One card per site, each a live view: the whole page scrolls slowly inside the frame (web-design-gsap.js).
-      No loop, so it never looks like more sites than there are; the other site peeks in at the side (curve.js). -#}
-  <div class="curve" id="workCurve" data-loop="false" role="region" aria-roledescription="carousel" aria-label="Websites I built">
-    <div class="curve-stage">
-      {%- for p in webProjects %}
-      <a class="curve-card" href="{{ p.url }}" target="_blank" rel="noopener" data-site="{{ loop.index0 }}" aria-label="{{ p.name }}, open the live site">
-        <span class="curve-face">
-          <span class="wds-work-shot"><img src="{{ p.desktop }}" alt="{{ p.name }} website, full page" width="1200" height="{{ p.desktopH }}" loading="lazy" decoding="async"></span>
-          <span class="wds-work-url">{{ p.domain }}</span>
-        </span>
+  {#- Both sites at once, angled into a shallow V. Each card is a live view: the whole page
+      scrolls inside the frame, one going down while the other comes up (web-design-gsap.js). -#}
+  <div class="wds-wrap wds-work-pair">
+    {%- for p in webProjects %}
+    <article class="wds-work-item">
+      <a class="wds-work-card" href="{{ p.url }}" target="_blank" rel="noopener" aria-label="{{ p.name }}, open the live site">
+        <span class="wds-work-shot"><img src="{{ p.desktop }}" alt="{{ p.name }} website, full page" width="1200" height="{{ p.desktopH }}" loading="lazy" decoding="async"></span>
+        <span class="wds-work-url">{{ p.domain }}</span>
       </a>
-      {%- endfor %}
-    </div>
-  </div>
-
-  <div class="wds-wrap wds-work-foot">
-    <div class="wds-work-info">
-      {%- for p in webProjects %}
-      <div class="wds-work-content{% if loop.first %} is-current{% endif %}" data-site="{{ loop.index0 }}">
+      <div class="wds-work-content">
         <span class="wds-work-cat">{{ p.trade }} &middot; {{ p.place }}</span>
-        <span class="wds-work-name">{{ p.name }}</span>
+        <h3 class="wds-work-name">{{ p.name }}</h3>
         <p class="wds-work-summary">{{ p.summary }}</p>
         <span class="wds-work-scope">{{ p.short }}</span>
         <a href="{{ p.url }}" class="wds-work-link" target="_blank" rel="noopener">Visit site &#8599;</a>
       </div>
-      {%- endfor %}
-    </div>
-    {#- Each button names the site it goes to; the one with nowhere to go is hidden. -#}
-    <div class="curve-nav">
-      <button type="button" class="curve-btn" data-dir="-1" aria-controls="workCurve"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3 4.5 7l4 4"/></svg><span class="curve-btn-label">Previous site</span></button>
-      <button type="button" class="curve-btn" data-dir="1" aria-controls="workCurve"><span class="curve-btn-label">Next site</span><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 3 4 4-4 4"/></svg></button>
-    </div>
+    </article>
+    {%- endfor %}
   </div>
 </section>
 

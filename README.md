@@ -43,7 +43,7 @@ Requirements: Node.js 18 or newer (developed on Node 25). Eleventy is the only r
 6. [Data files](#data-files)
 7. [Design system](#design-system)
 8. [Navigation](#navigation)
-9. [Curved carousel](#curved-carousel)
+9. [Backlog: curved carousel](#backlog-curved-carousel)
 10. [Site-wide behaviour](#site-wide-behaviour)
 11. [SEO and AI discovery](#seo-and-ai-discovery)
 12. [Contact form, analytics and third parties](#contact-form-analytics-and-third-parties)
@@ -236,10 +236,10 @@ One template generates a page per entry in `clientVideos.json` (Eleventy paginat
 Outlined "CRAFT" watermark and a gold stripe in the header. Four service cards: Film & Video, Photography & Composites, Short Form & UGC, Website Design & Build. Then a "how we work" accordion and a photo-backed collaborate CTA (`BTS-5.jpg`). `Service` + `OfferCatalog` JSON-LD. **No burgundy sections on this page.**
 
 ### Web Design `/web-design/`
-`web-design.njk`, `web-design.css`, `curve.js` + `web-design-gsap.js`
+`web-design.njk`, `web-design.css`, `web-design-gsap.js`
 1. **Hero:** "BUILD" watermark, *no stock photos.* / **NO TEMPLATES.**, a short line, "Start a project →" and "See the work". A burgundy fade at the bottom.
 2. **Marquee:** a burgundy strip of words that scrolls in a seamless loop (two identical copies; the track moves −50%).
-3. **Live and built (`#work`):** one card per site in `webProjects.json` on a curved carousel ([Curved carousel](#curved-carousel)) with `data-loop="false"`, so it shows exactly the sites there are, never repeats. Each card is a live view: the site's full-page screenshot scrolls slowly down and back inside the frame (`initWorkScroll` in `web-design-gsap.js`), with its domain on a pill. The other site peeks in at the side, turned in on the curve. Below sit the front site's details (trade · place, name, summary, scope, "Visit site ↗") and a white pill button named after the other site ("Castillo Automotive →" / "← Lee's Autoworks"); the direction with nowhere to go is hidden. Clicking the front card opens that site in a new tab.
+3. **Live and built (`#work`):** both sites in `webProjects.json` side by side, each a big live preview: the site's full-page screenshot scrolls slowly down and back up inside a 5:4 frame (`initWorkScroll` in `web-design-gsap.js`), the second half a cycle behind so one goes down while the other comes up. The two frames lean into a shallow V (each `rotateY(±14deg)` with its own `perspective`, inner edges back) and square up on hover; clicking one opens the live site. Under each: trade · place, the name, summary, scope and "Visit site ↗". On phones they stack, flat.
 4. **Every site comes with THE FULL BUILD:** zigzag timeline on a burgundy section. The line fills and the dots light up as you scroll (white).
 5. **The way WE BUILD:** the same timeline on black.
 6. **CTA:** *let's build* **YOUR NEXT SITE.**, a burgundy section with a white button.
@@ -283,7 +283,7 @@ Edit content here rather than in templates wherever possible.
 | `social.json` | `[{ label, href, icon }]`, where icon is `instagram`, `tiktok` or `youtube` | Footer |
 | `clientVideos.json` | `[{ slug, title, category, vimeoId, aspectRatio, poster, description, durationSeconds, uploadDate }]`, 17 films (Automotive / Brand / Feature) | Film pages, video cards, sitemap, llms.txt |
 | `automotivePhotos.json` | `[{ src, alt, land }]`, where `land: true` means landscape | Automotive gallery + lightbox |
-| `webProjects.json` | `[{ name, place, trade, summary, short, url, domain, desktop, desktopH }]`. `desktop` is a full-page screenshot 1200px wide (WebP); `desktopH` is its pixel height. | Web Design carousel, ItemList JSON-LD, llms.txt |
+| `webProjects.json` | `[{ name, place, trade, summary, short, url, domain, desktop, desktopH }]`. `desktop` is a full-page screenshot 1200px wide (WebP); `desktopH` is its pixel height. | Web Design previews, ItemList JSON-LD, llms.txt |
 | `faqs.json` | `[{ q, a, html? }]`. `a` is plain text (JSON-LD, llms.txt); optional `html` is the on-page version with links. | FAQ page, FAQPage JSON-LD, llms.txt |
 | `build.js` | Exports a new id each build | `?v=` on every CSS/JS URL |
 
@@ -340,20 +340,14 @@ Files: `components/nav.njk` (top bar), `components/nav-overlay.njk` (phone menu)
 
 ---
 
-## Curved carousel
+## Backlog: curved carousel
 
-Files: `src/scripts/pages/curve.js` (shared, list it first in `pageScripts`), styles in the page's CSS (today `web-design.css`). Used on Web Design's "live and built" (no-loop mode, one card per site).
+A curved carousel (cards on the inside of a cylinder around you: the side cards come closer and turn in, the row loops, turns as the page scrolls and settles centred, with drag/swipe, arrows and tap-a-side-card) was tried and parked. Kept in git, not on the site:
 
-- **The look:** cards sit on the inside of a cylinder with you at its centre, modelled on a reference the user liked. The front card faces you; the side cards come closer and turn in, and a shade (`--shade`, set per card) darkens them the further round they are. The row fades into the dark at the screen edges with a CSS mask.
-- **Movement:** it loops. Scrolling the page past it turns it about three cards; when scrolling stops it eases onto the nearest card, so one card always ends up dead centre. Drag or swipe (a flick carries on a little), the arrows, or clicking/tapping a side card brings that card to the front. Vertical swipes still scroll the page (`touch-action: pan-y`).
-- **No-loop mode (`data-loop="false"`):** no clones, it stops at the first and last card, page scroll doesn't turn it, and an arrow is `disabled` when there's nowhere to go in its direction. Use it when the cards are the whole set and must not look like more (Web Design has two sites, so two cards).
-- **Markup:** `.curve#id > .curve-stage > .curve-card × n`, each card holding a `.curve-face` (the rounded, clipped part that rises in left to right the first time it comes into view). Arrows are `.curve-btn[data-dir="-1"|"1"]`, either inside the `.curve` or anywhere with `aria-controls` set to its id.
-- **Events:** the `.curve` fires `curve:front` with `{ card }` whenever a new card reaches the front (Web Design uses it to swap the site details). A `<video>` in the front card plays and the others pause, for use with clips.
-- **How it works:** each card gets `translateZ(R) rotateY(-angle) translateZ(-R)` inside a stage with `perspective ≈ 1.7R`, where `R` is about ¾ of the width. Fewer than ten cards are cloned to fill the arc (clones are `aria-hidden`, out of the tab order). The loop runs only while the carousel is on screen and stops once it settles. With reduced motion it jumps instead of easing and doesn't turn with scroll.
+- **Home page** (Selected Showcase + Crafted for Brands, with video clips): branch **`backlog/home-curve-carousel`** (commit `69760e7`). The user preferred the original rails for now.
+- **Reusable version:** `src/scripts/pages/curve.js` as of commit **`b70f507`** on main (`git show b70f507:src/scripts/pages/curve.js`), with a no-loop mode and a `curve:front` event; its CSS is in `web-design.css` at that commit. Web Design tried it and moved to the side-by-side previews instead.
 
-### Backlog: curve on the home page
-
-The user tried the curve on the home page's **Selected Showcase** and **Crafted for Brands** rails (video clips on 16:9 and 9:16 cards) and chose to keep the original rails for now. That version is saved on the git branch **`backlog/home-curve-carousel`** (commit `69760e7`), not merged. To bring it back: on that branch the curve code lived inside `home.js`/`home.css`; port it onto `curve.js` (add `curve.js` to the home page's `pageScripts`, keep its markup macro in `index.njk`, move the `.curve` styles into `home.css` with the clip-specific bits: `--card-r` for 16:9 vs 9:16, the white "View Work"), then delete the old rail code (`initShowcaseRail`, `initClientShowcaseInfinite` and their CSS).
+To revive it on the home page: restore `curve.js` from `b70f507`, add it first in the home page's `pageScripts`, take the markup macro and the `.curve` styles from the backlog branch (`--card-r` for 16:9 vs 9:16 cards, the white "View Work"), and delete the old rail code (`initShowcaseRail`, `initClientShowcaseInfinite` and their CSS).
 
 ---
 
@@ -416,7 +410,7 @@ All of these are named in the Privacy Policy. If you add a service, update `priv
 ### Add a website to the Web Design page
 1. Take a full-page desktop screenshot of the client site 1200px wide, and save it as WebP in `src/assets/images/web-design/<name>-desktop.webp` (Pillow: `Image.open(png).save(out, 'WEBP', quality=80, method=6)`; the dev Mac's `ffmpeg` has no WebP encoder).
 2. Add an entry to `webProjects.json` with `name`, `place`, `trade`, `summary` (2 sentences: what it was, what you did), `short` (scope, e.g. "Redesign · Photography · SEO"), `url`, `domain`, `desktop` and `desktopH` (the image height in pixels).
-3. The carousel card, the arrow labels, the JSON-LD and `llms.txt` update automatically. Consider adding a FAQ mention too.
+3. The preview, the JSON-LD and `llms.txt` update automatically. The grid is built for two side by side; with a third site, decide how the V should work (e.g. three columns, or a second row). Consider adding a FAQ mention too.
 
 ### Add or edit an FAQ
 Edit `faqs.json`. Put plain text in `a`, and add `html` only if the on-page answer needs links.
