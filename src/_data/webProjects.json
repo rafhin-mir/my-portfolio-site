@@ -7,8 +7,28 @@
     "short": "Redesign · Photography · Service request form · SEO",
     "url": "https://www.leesautoworks.ca/",
     "domain": "leesautoworks.ca",
-    "desktop": "/assets/images/web-design/lees-desktop.webp",
-    "desktopH": 6803
+    "screens": [
+      {
+        "src": "/assets/images/web-design/screens/lees-1.webp",
+        "alt": "Lee's Autoworks home page: \"Precision built. Trust earned.\" over a blue Porsche in the shop"
+      },
+      {
+        "src": "/assets/images/web-design/screens/lees-2.webp",
+        "alt": "Lee's Autoworks alignment section: \"Dial it in to the tenth of a degree\""
+      },
+      {
+        "src": "/assets/images/web-design/screens/lees-3.webp",
+        "alt": "Lee's Autoworks owner section: \"Owner-operated. One standard.\""
+      },
+      {
+        "src": "/assets/images/web-design/screens/lees-4.webp",
+        "alt": "Lee's Autoworks page featuring the shop's Porsche in Panorama magazine"
+      },
+      {
+        "src": "/assets/images/web-design/screens/lees-5.webp",
+        "alt": "Lee's Autoworks closing section: \"Let's get your car back on spec\" beside the shop building"
+      }
+    ]
   },
   {
     "name": "Castillo Automotive",
@@ -18,7 +38,27 @@
     "short": "One-page site · Photography · Process video · Quote form",
     "url": "https://castilloauto.ca/",
     "domain": "castilloauto.ca",
-    "desktop": "/assets/images/web-design/castillo-desktop.webp",
-    "desktopH": 9036
+    "screens": [
+      {
+        "src": "/assets/images/web-design/screens/castillo-1.webp",
+        "alt": "Castillo Automotive home page: \"Concours care, at your driveway\""
+      },
+      {
+        "src": "/assets/images/web-design/screens/castillo-2.webp",
+        "alt": "Castillo Automotive services: \"What he does. Three crafts, one pair of hands.\""
+      },
+      {
+        "src": "/assets/images/web-design/screens/castillo-3.webp",
+        "alt": "Castillo Automotive leather process film: \"Watch the leather process\""
+      },
+      {
+        "src": "/assets/images/web-design/screens/castillo-4.webp",
+        "alt": "Castillo Automotive about section: \"One detailer. One car at a time.\""
+      },
+      {
+        "src": "/assets/images/web-design/screens/castillo-5.webp",
+        "alt": "Castillo Automotive recent work: two freshly detailed blue cars"
+      }
+    ]
   }
 ]

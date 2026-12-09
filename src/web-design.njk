@@ -6,6 +6,7 @@ pageKey: web-design
 pageCSS: web-design.css
 permalink: /web-design/
 pageScripts:
+  - curve.js
   - web-design-gsap.js
 ---
 
@@ -88,22 +89,40 @@ pageScripts:
       <h2 class="wds-bold">built</h2>
     </div>
 
-    <div class="wds-work-rail">
+  </div>
+
+  {#- Real screens from each site, alternating sites around the curve (curve.js). The front screen
+      picks which site's details show underneath. -#}
+  <div class="curve" id="workCurve" role="region" aria-roledescription="carousel" aria-label="Screens from websites I built">
+    <div class="curve-stage">
+      {%- for i in range(webProjects[0].screens | length) %}
       {%- for p in webProjects %}
-      <div class="wds-work-item{% if loop.first %} is-active{% endif %}" data-idx="{{ loop.index0 }}">
-        <div class="wds-work-shot"><img src="{{ p.desktop }}" alt="{{ p.name }} website" width="1200" height="{{ p.desktopH }}" loading="lazy" decoding="async"></div>
-        <div class="wds-work-scrim"></div>
-        <div class="wds-work-bar"><span class="wds-work-url">{{ p.domain }}</span></div>
-        <span class="wds-work-collapsed-label">{{ p.name }}</span>
-        <div class="wds-work-content">
-          <span class="wds-work-cat">{{ p.trade }} &middot; {{ p.place }}</span>
-          <span class="wds-work-name">{{ p.name }}</span>
-          <p class="wds-work-summary">{{ p.summary }}</p>
-          <span class="wds-work-scope">{{ p.short }}</span>
-          <a href="{{ p.url }}" class="wds-work-link" target="_blank" rel="noopener">Visit site &#8599;</a>
-        </div>
+      <a class="curve-card" href="{{ p.url }}" target="_blank" rel="noopener" data-site="{{ loop.index0 }}">
+        <span class="curve-face">
+          <img src="{{ p.screens[i].src }}" alt="{{ p.screens[i].alt }}" width="1200" height="750" loading="lazy" decoding="async">
+          <span class="wds-work-url">{{ p.domain }}</span>
+        </span>
+      </a>
+      {%- endfor %}
+      {%- endfor %}
+    </div>
+  </div>
+
+  <div class="wds-wrap wds-work-foot">
+    <div class="wds-work-info">
+      {%- for p in webProjects %}
+      <div class="wds-work-content{% if loop.first %} is-current{% endif %}" data-site="{{ loop.index0 }}">
+        <span class="wds-work-cat">{{ p.trade }} &middot; {{ p.place }}</span>
+        <span class="wds-work-name">{{ p.name }}</span>
+        <p class="wds-work-summary">{{ p.summary }}</p>
+        <span class="wds-work-scope">{{ p.short }}</span>
+        <a href="{{ p.url }}" class="wds-work-link" target="_blank" rel="noopener">Visit site &#8599;</a>
       </div>
       {%- endfor %}
+    </div>
+    <div class="curve-nav">
+      <button type="button" class="curve-btn" data-dir="-1" aria-controls="workCurve" aria-label="Previous screen"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg></button>
+      <button type="button" class="curve-btn" data-dir="1" aria-controls="workCurve" aria-label="Next screen"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 3 4 4-4 4"/></svg></button>
     </div>
   </div>
 </section>
